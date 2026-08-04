@@ -127,7 +127,12 @@ def load_questions_from_disk():
 
 
 def sync_questions_to_db():
-    """Upsert questions from disk into the database."""
+    """首次运行或题库为空时，把磁盘题目写入数据库。
+
+    注意：绝不清空已收集的 experiment_data —— 服务器每次重启/重部署都会调用本函数，
+    若沿用"先清空再重插"的逻辑，会在每次重启时把所有被试数据删掉。
+    固定题库：只在题库为空时写入一次；日后要换题库，请手动清空 data.db。
+    """
     db = get_db()
     questions = load_questions_from_disk()
 
@@ -136,9 +141,11 @@ def sync_questions_to_db():
         db.close()
         return
 
-    # Clear existing questions
-    db.execute("DELETE FROM questions")
-    db.execute("DELETE FROM experiment_data")
+    existing = db.execute("SELECT COUNT(*) AS c FROM questions").fetchone()["c"]
+    if existing > 0:
+        print(f"[db] Questions already present ({existing}), skip sync (preserve experiment data)")
+        db.close()
+        return
 
     for q in questions:
         # Extract type-specific data
