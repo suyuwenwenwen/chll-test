@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>汉字电写能力诊断</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ═══════════ Loading State ═══════════ -->
+  <div id="loading" class="loading">
+    <div class="loading-spinner"></div>
+    <p data-i18n="loading_text">正在加载…</p>
+  </div>
+
+  <!-- ═══════════ Header ═══════════ -->
+  <header class="app-header">
+    <div class="seal">字</div>
+    <h1 data-i18n="app_title">汉字电写能力诊断</h1>
+    <p class="subtitle" data-i18n="app_subtitle">Chinese Character E-Writing Diagnostic · CHLLs</p>
+  </header>
+
+  <!-- ═══════════ Screen 1: Language Selection ═══════════ -->
+  <section id="scr-lang" class="screen active">
+    <div class="card lang-screen">
+      <div class="lang-icon">🌐</div>
+      <h2 data-i18n="select_language">请选择界面语言</h2>
+      <div class="lang-grid" id="lang-grid"></div>
+      <p class="lang-feedback" id="lang-feedback" role="status"></p>
+      <button class="btn btn-check" id="btn-lang-next" aria-label="Continue">✅</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ Screen 2: Welcome ═══════════ -->
+  <section id="scr-welcome" class="screen">
+    <div class="card welcome-card">
+      <div class="icon-row">📝</div>
+      <h2 data-i18n="welcome_title">欢迎参加测试</h2>
+      <p>
+        <span data-i18n="welcome_desc_line1">本测试包含选择题和拼音输入题，</span><br>
+        <span data-i18n="welcome_desc_line2">最后有一个简短的小作文。</span><br>
+        <span data-i18n="welcome_desc_line3">请用键盘正常打字，不用着急。</span>
+      </p>
+      <div class="form-group">
+        <label for="inp-name" data-i18n="welcome_label">请输入您的姓名（或编号）：</label>
+        <input type="text" id="inp-name" autocomplete="off"
+               data-i18n="name_placeholder" placeholder="请输入姓名或编号">
+      </div>
+      <button class="btn btn-primary" id="btn-start" disabled data-i18n="start_btn">开始测试</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ Screen 3: Quiz ═══════════ -->
+  <section id="scr-quiz" class="screen">
+    <!-- Progress bar -->
+    <div class="quiz-topbar">
+      <span id="q-progress-label" data-i18n="progress_label">进度</span>
+      <span id="q-progress-text">0 / 0</span>
+    </div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="q-progress-bar" style="width:0%"></div>
+    </div>
+
+    <div class="card" id="quiz-card">
+      <!-- ═══ Stimulus Block ═══ -->
+      <div class="stimulus-block">
+        <div class="stimulus-pinyin" id="stim-pinyin" style="display:none"></div>
+        <div class="stimulus-context" id="stim-context" style="display:none"></div>
+        <div class="stimulus-prompt" id="stim-prompt" style="display:none"></div>
+      </div>
+
+      <!-- ═══ Choice Engine (T1/T3/T4/T5) ═══ -->
+      <div id="choices-block" style="display:none">
+        <div class="choices-grid" id="choices-grid"></div>
+        <button class="btn btn-confirm-choice" id="btn-confirm-choice"></button>
+      </div>
+
+      <!-- ═══ Typing Engine (T2/T6) ═══ -->
+      <div id="typing-block" style="display:none">
+        <div class="typing-area-container">
+          <textarea class="typing-area" id="typing-area" rows="3"
+                    autocomplete="off" autocorrect="off"
+                    autocapitalize="off" spellcheck="false"></textarea>
+        </div>
+        <div id="essay-info-container" style="display:none"></div>
+        <div class="confirm-hint" id="confirm-hint"></div>
+        <button class="btn btn-confirm-choice" id="btn-confirm-choice-typing"></button>
+      </div>
+
+      <!-- ═══ Character Tracker ═══ -->
+      <div class="chars-tracker" id="chars-tracker" style="display:none"></div>
+
+      <!-- ═══ Per-Trial Feedback ═══ -->
+      <div class="feedback-panel" id="feedback-panel"></div>
+
+      <!-- ═══ Next Button ═══ -->
+      <button class="btn btn-next" id="btn-next"></button>
+    </div>
+  </section>
+
+  <!-- ═══════════ Screen 4: Report (thank-you only) ═══════════ -->
+  <section id="scr-report" class="screen">
+    <div class="card report-card">
+      <div class="report-icon">🎉</div>
+      <h2 data-i18n="task_complete_title">测试完成！</h2>
+      <p id="rpt-thanks" class="report-thanks"></p>
+    </div>
+  </section>
+
+  <!-- ═══════════ Fixation Overlay ═══════════ -->
+  <div class="fixation-overlay" id="fix-overlay">
+    <div class="fixation-plus">+</div>
+    <div class="fixation-hint" id="fix-hint" data-i18n="fixation_hint">请注视屏幕中央的十字</div>
+  </div>
+
+</div>
+
+<!-- ═══════════ JavaScript Modules ═══════════ -->
+<script src="js/utils.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/logger.js"></script>
+<script src="js/screen-manager.js"></script>
+<script src="js/question-engine.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

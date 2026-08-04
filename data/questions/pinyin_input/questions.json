@@ -1,0 +1,116 @@
+[
+  {
+    "id": "pi_001",
+    "question_type": "pinyin_input",
+    "target_word": "慷慨",
+    "show_pinyin": true,
+    "stimulus_pinyin": "kāng kǎi",
+    "stimulus_context": "他是一个非常____的人，总是帮助别人。",
+    "prompt_i18n": {
+      "zh": "请根据拼音输入正确的汉字：",
+      "en": "Type the correct characters for the pinyin:",
+      "vi": "Vui lòng nhập chữ Hán đúng theo phiên âm:",
+      "ja": "ピンインに従って正しい漢字を入力してください：",
+      "ko": "병음에 따라 올바른 한자를 입력하세요："
+    },
+    "phonetic_trap": {
+      "enabled": false
+    }
+  },
+  {
+    "id": "pi_002",
+    "question_type": "pinyin_input",
+    "target_word": "事情",
+    "show_pinyin": false,
+    "stimulus_pinyin": "",
+    "stimulus_context": "有一件很重要的____要告诉你。",
+    "prompt_i18n": {
+      "zh": "请根据语境输入对应的汉字（提示：shì qing）：",
+      "en": "Type the characters based on context (hint: shì qing):",
+      "vi": "Nhập chữ Hán theo ngữ cảnh (gợi ý: shì qing):",
+      "ja": "文脈に基づいて漢字を入力してください（ヒント：shì qing）：",
+      "ko": "문맥에 따라 한자를 입력하세요 (힌트: shì qing):"
+    },
+    "phonetic_trap": {
+      "enabled": true,
+      "target_type": "retroflex",
+      "description": "测试平翘舌音：被试需自行判断是 shì 还是 sì"
+    }
+  },
+  {
+    "id": "pi_003",
+    "question_type": "pinyin_input",
+    "target_word": "电脑",
+    "show_pinyin": true,
+    "stimulus_pinyin": "diàn nǎo",
+    "stimulus_context": "我用____做作业。",
+    "prompt_i18n": {
+      "zh": "请根据拼音输入正确的汉字：",
+      "en": "Type the correct characters for the pinyin:",
+      "vi": "Vui lòng nhập chữ Hán đúng theo phiên âm:",
+      "ja": "ピンインに従って正しい漢字を入力してください：",
+      "ko": "병음에 따라 올바른 한자를 입력하세요："
+    },
+    "phonetic_trap": {
+      "enabled": false
+    }
+  },
+  {
+    "id": "pi_004",
+    "question_type": "pinyin_input",
+    "target_word": "安静",
+    "show_pinyin": false,
+    "stimulus_pinyin": "",
+    "stimulus_context": "图书馆里很____，大家都在看书。",
+    "prompt_i18n": {
+      "zh": "请根据语境输入对应的汉字（提示：ān jìng）：",
+      "en": "Type the characters based on context (hint: ān jìng):",
+      "vi": "Nhập chữ Hán theo ngữ cảnh (gợi ý: ān jìng):",
+      "ja": "文脈に基づいて漢字を入力してください（ヒント：ān jìng）：",
+      "ko": "문맥에 따라 한자를 입력하세요 (힌트: ān jìng):"
+    },
+    "phonetic_trap": {
+      "enabled": true,
+      "target_type": "nasal",
+      "description": "测试前后鼻音：被试需自行判断是 jìng 还是 jìn"
+    }
+  },
+  {
+    "id": "pi_005",
+    "question_type": "pinyin_input",
+    "target_word": "快乐",
+    "show_pinyin": true,
+    "stimulus_pinyin": "kuài lè",
+    "stimulus_context": "星期天不上学，大家都很____。",
+    "prompt_i18n": {
+      "zh": "请根据拼音输入正确的汉字：",
+      "en": "Type the correct characters for the pinyin:",
+      "vi": "Vui lòng nhập chữ Hán đúng theo phiên âm:",
+      "ja": "ピンインに従って正しい漢字を入力してください：",
+      "ko": "병음에 따라 올바른 한자를 입력하세요："
+    },
+    "phonetic_trap": {
+      "enabled": false
+    }
+  },
+  {
+    "id": "pi_006",
+    "question_type": "pinyin_input",
+    "target_word": "星期",
+    "show_pinyin": false,
+    "stimulus_pinyin": "",
+    "stimulus_context": "一个____有七天。",
+    "prompt_i18n": {
+      "zh": "请根据语境输入对应的汉字（提示：xīng qī）：",
+      "en": "Type the characters based on context (hint: xīng qī):",
+      "vi": "Nhập chữ Hán theo ngữ cảnh (gợi ý: xīng qī):",
+      "ja": "文脈に基づいて漢字を入力してください（ヒント：xīng qī）：",
+      "ko": "문맥에 따라 한자를 입력하세요 (힌트: xīng qī):"
+    },
+    "phonetic_trap": {
+      "enabled": true,
+      "target_type": "tone",
+      "description": "测试声调：被试需自行判断是 xīng qī 还是 xīng qí / xīng qǐ"
+    }
+  }
+]

@@ -1,0 +1,372 @@
+# 汉字电写能力诊断系统 — 项目总览
+
+> **Chinese Character E-Writing Diagnostic System for Heritage Language Learners (CHLLs)**
+>
+> 面向华裔继承语学习者的轻量级汉字视觉检索效率测试平台。
+> 聚焦「电写时代」下拼音输入环境中的汉字视觉检索效率。
+
+---
+
+## 📁 项目文件结构
+
+```
+ThesisProject/
+├── server.py                          # 后端主程序（Python 纯标准库）
+├── schema.sql                         # 数据库建表 SQL（SQLite）
+├── seed_data.py                       # 旧版种子数据脚本（已废弃，功能由 server.py 代替）
+├── CONTEXT.md                         # 项目领域文档 & 交互模型规范
+├── data.db                            # SQLite 运行时数据库（自动生成）
+│
+├── data/
+│   └── questions/                     # 题目数据目录（JSON 文件驱动）
+│       ├── selection_radical/questions.json    # T1 形旁辨析（2 题）
+│       ├── pinyin_input/questions.json         # T2 拼音输入（6 题）
+│       ├── selection_phonetic/questions.json   # T3 模糊音判断（2 题）
+│       ├── selection_context/questions.json    # T4 语境选词（2 题）
+│       ├── selection_graphic/questions.json    # T5 形近字辨识（2 题）
+│       └── essay/questions.json                # T6 小作文（1 题）
+│
+├── static/                            # 前端 SPA（纯 HTML/CSS/JS，零依赖）
+│   ├── index.html                     # 入口 HTML，定义四个屏幕的 DOM 结构
+│   ├── css/
+│   │   └── style.css                  # 全局样式（响应式，中国风设计）
+│   ├── i18n.json                      # 静态 UI 多语种翻译文件（zh/en/vi/ja/ko）
+│   └── js/
+│       ├── utils.js                   # 工具函数（DOM、Fisher-Yates、中文检测、API）
+│       ├── i18n.js                    # 国际化引擎（5 语种动态渲染）
+│       ├── logger.js                  # FlexKeyLogger：击键行为记录器
+│       ├── screen-manager.js          # 屏幕切换 & 注视点过渡
+│       ├── question-engine.js         # 题目渲染引擎（选择题 / 拼音输入 / 作文）
+│       └── app.js                     # 主控制器（状态管理、流程编排、报告）
+│
+└── tests/
+    ├── test_backend.py                # 后端 API 集成测试（启动服务器、curl 各接口）
+    └── test_api.py                    # 后端 API 单元测试（直接调用 Python 函数）
+```
+
+---
+
+## 🏗️ 架构设计
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    浏览器 (SPA)                          │
+│  ┌──────────┐  ┌──────────┐  ┌────────────────────┐    │
+│  │ i18n.js  │  │ logger.js│  │ question-engine.js │    │
+│  │ 多语种   │  │ 行为记录 │  │ 题目渲染引擎        │    │
+│  └──────────┘  └──────────┘  └────────────────────┘    │
+│  ┌──────────┐  ┌──────────┐  ┌────────────────────┐    │
+│  │ utils.js │  │ screen   │  │ app.js              │    │
+│  │ 工具库   │  │ manager  │  │ 主控制器 & 流程编排  │    │
+│  └──────────┘  └──────────┘  └────────────────────┘    │
+│                        ↕ HTTP (JSON)                    │
+├─────────────────────────────────────────────────────────┤
+│                Python HTTP Server (纯标准库)             │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │  server.py — http.server + sqlite3 + json        │  │
+│  │  GET  /api/get_tasks      → 获取全部题目          │  │
+│  │  GET  /api/session/init   → 生成 UUID session    │  │
+│  │  POST /api/submit_trial   → 提交单题行为数据      │  │
+│  │  GET  /*                  → 静态文件服务           │  │
+│  └──────────────────────────────────────────────────┘  │
+│                        ↕                                │
+│              ┌─────────────────┐                        │
+│              │  SQLite (data.db)                       │
+│              │  ├── questions  (题目表)                 │
+│              │  └── experiment_data (实验数据表)        │
+│              └─────────────────┘                        │
+└─────────────────────────────────────────────────────────┘
+```
+
+### 关键设计决策
+
+| 决策 | 说明 |
+|------|------|
+| **纯标准库后端** | 零外部依赖，仅用 `http.server` + `sqlite3` + `json` |
+| **JSON 文件驱动题目** | 题目存于 `data/questions/<type>/questions.json`，启动时自动同步到数据库 |
+| **题后批量提交** | 打字期间前端纯离线（零网络 I/O），选字完成后一次性 POST actionLog |
+| **`performance.now()` 计时** | 毫秒级精度打时间戳，不受网络抖动污染 |
+| **SPA 四屏架构** | 语言选择 → 欢迎页 → 答题页 → 诊断报告（单页应用，无刷新） |
+| **题间注视点十字** | 500ms 十字注视点过渡，消除视觉残留 |
+
+---
+
+## 🧩 功能清单
+
+### 1. 多语种支持（i18n）
+- **语言**：中文（zh）、英语（en）、越南语（vi）、日语（ja）、韩语（ko）
+- **机制**：前端 `i18n.js` 通过 `[data-i18n]` 属性 + `DICT` 字典动态渲染所有 UI 文本
+- **题目内容**：引导语多语种（JSON 字段 `prompt_i18n`），例句/候选字仅中文，无需翻译
+
+### 2. 六种题型
+
+| 编号 | 题型标识 | 中文名称 | 交互方式 | 测什么 |
+|------|----------|----------|----------|--------|
+| T1 | `selection_radical` | 形旁辨析 | 四选一选择题 | 形旁语义映射（如"请/清/情/晴"） |
+| T2 | `pinyin_input` | 拼音输入 | 键盘打字输入 | 拼音→汉字转换能力，含模糊音陷阱 |
+| T3 | `selection_phonetic` | 模糊音判断 | 四选一选择题 | 平翘舌/前后鼻音/声调辨别 |
+| T4 | `selection_context` | 语境选词 | 四选一选择题 | 同音字语境辨析（的/地/得） |
+| T5 | `selection_graphic` | 形近字辨识 | 四选一选择题 | 形近字视觉辨别（买/卖、银/很） |
+| T6 | `essay` | 小作文 | 键盘自由打字 | 综合输出能力（含倒计时、字数统计） |
+
+### 3. 选择题交互
+- 选项 Fisher-Yates 随机打乱（A/B/C/D 标签固定）
+- 点击预览（高亮）→ 可更改 → 确认提交
+- 支持 Enter 键快捷确认
+- 确认后显示对错反馈 + 正确答案
+
+### 4. 拼音输入交互（T2）
+- 支持显示/隐藏拼音提示
+- 支持「模糊音陷阱」模式（如只给语境和拼音提示，被试需自行判断声调/前后鼻音）
+- 实时追踪已输入汉字（character tracker）
+- Ctrl+Enter 或按钮确认提交
+
+### 5. 小作文（T6）
+- 多语种场景描述 + 提示词
+- 实时字数统计（仅统计中文字符）
+- 倒计时器（默认 480 秒 / 8 分钟）
+- 最少 30 字要求
+- Ctrl+Enter 或按钮提交
+
+### 6. 行为记录（FlexKeyLogger）
+记录每种事件，附带相对 `stimulus_onset` 的毫秒时间戳：
+
+| 事件类型 | 说明 | 场景 |
+|----------|------|------|
+| `stimulus_onset` | 刺激呈现（计时起点） | 所有题目 |
+| `preview_option` | 首次预览选项 | 选择题 |
+| `change_option` | 更改选项 | 选择题 |
+| `select_option` | 确认选择 | 选择题 |
+| `keydown` | 键盘按键 | 打字题 |
+| `compositionstart/update/end` | IME 输入法事件 | 打字题 |
+| `input` | 文本内容快照 | 打字题 |
+| `click` | 鼠标点击位置 | 打字题 |
+| `commit` | 打字确认提交 | 打字题 |
+| `modification_marker` | 修改行为标记 | 所有题目 |
+
+### 7. 修改行为检测（后处理）
+提交前自动分析 actionLog，标记五种修改模式：
+- **Type A**：同音选错（同一位置换字，时间差 < 5s）
+- **Type B**：拼音拼错（IME 组合期间按退格键）
+- **Type C**：反复换字（同位置 ≥ 3 种不同字符）
+- **Type D**：整词重打（一次删除 ≥ 2 字符）
+- **Type E**：光标跳跃修正（光标跳到之前位置）
+
+### 8. 诊断报告
+- 正确率百分比（选择题/打字题合计，不含作文）
+- 按题号逐题详情（题型、目标字、用户答案、总用时）
+- 错因分布柱状图（Type A/B/C/D/E 统计）
+
+### 9. 题间过渡
+- 确认提交 → 显示逐字正误反馈
+- 点击「下一题」→ 500ms 十字注视点过渡
+- 注视点消失 → 下一题刺激呈现
+
+---
+
+## 🔧 技术方法详解
+
+### 后端（Python 纯标准库）
+
+| 技术 | 用途 |
+|------|------|
+| `http.server.SimpleHTTPRequestHandler` | HTTP 服务器（GET/POST/OPTIONS） |
+| `sqlite3` | 数据持久化，WAL 模式 |
+| `json` | API 序列化 / 题目数据解析 |
+| `uuid.uuid4()` | 生成会话 ID |
+| `datetime.now(timezone.utc)` | UTC 时间戳 |
+| `os.path` | 文件路径处理 |
+| `urllib.parse.urlparse` | URL 路由解析 |
+
+**API 接口：**
+```
+GET  /api/get_tasks         → { tasks: [...], total: N }
+GET  /api/session/init      → { session_id: "uuid" }
+POST /api/submit_trial      → { status: "ok" }
+     Body: { session_id, question_id, user_language,
+             participant_name, action_log, is_correct, duration_ms }
+```
+
+**数据库表：**
+- `questions`：id, question_type, target_word, stimulus_context, prompt_i18n (JSON), data_json (JSON), order_idx
+- `experiment_data`：id, session_id, question_id, user_language, participant_name, action_log (JSON), is_correct, duration_ms, submitted_at
+
+**题目同步逻辑：**
+- 启动时从 `data/questions/<type>/questions.json` 读取全部题目
+- 清空旧数据后重新 upsert 到 `questions` 表
+- 获取任务时按 `QUESTION_TYPES` 定义顺序返回，同题型内随机打乱（essay 除外）
+
+### 前端（原生 JS，零框架依赖）
+
+| 文件 | 核心方法 | 功能 |
+|------|----------|------|
+| `utils.js` | `$(id)`, `show/hide/addClass/removeClass/toggleClass` | DOM 操作封装 |
+| | `shuffle(arr)` | Fisher-Yates 洗牌算法 |
+| | `apiGet(url)`, `apiPost(url, body)` | fetch API 封装 |
+| | `extractChinese(s)`, `countChinese(s)` | 正则提取/统计中文字符 `[\u4e00-\u9fff]` |
+| | `formatMs(ms)`, `formatPct(n, t)` | 毫秒 / 百分比格式化 |
+| | `debounce(fn, ms)` | 防抖函数 |
+| | `safeStringify(obj)`, `safeParse(str)` | 安全 JSON 序列化 |
+| `i18n.js` | `t(key)` | 查字典翻译单个 key |
+| | `get(obj)` | 多语种 JSON 取值（按当前语言回落） |
+| | `apply()` | 遍历 `[data-i18n]` 元素批量替换文本 |
+| | `setLang(code)` | 切换语言（更新 `document.documentElement.lang`） |
+| `logger.js` | `start()` / `reset()` | 启动/重置日志（以 `performance.now()` 为时钟基准） |
+| | `attachTyping(el)` | 对 textarea 绑定 keydown / composition / input / click 事件 |
+| | `detach()` | 解绑所有事件 |
+| | `recordPreview/Change/Select(idx)` | 选择题事件记录 |
+| | `recordCommit(text, isCorrect, target)` | 打字提交记录 |
+| | `detectModifications()` | 修改行为后处理分析 |
+| | `getFinalLog()` | 获取完整日志（含 modification_marker） |
+| `screen-manager.js` | `show(id)` | 切换可见屏幕（.active class 控制） |
+| | `fixation(ms, callback, hintKey)` | 注视点遮罩层显示/隐藏 |
+| | `fixationAsync(ms, hintKey)` | Promise 版本注视点 |
+| `question-engine.js` | `render(q, onComplete)` | 根据 `question_type` 分派渲染 |
+| | `renderSelection(q)` | 渲染四选一选择题（打乱选项、按钮绑定、Enter 确认） |
+| | `renderPinyinInput(q)` | 渲染拼音打字题（拼音显示、打字区、汉字追踪器） |
+| | `renderEssay(q, onComplete)` | 渲染作文题（场景、提示词、倒计时、字数统计） |
+| | `showFeedbackSingle(...)` | 显示单题对错反馈面板 |
+| | `updateCharTracker(value, target)` | 实时更新汉字正确/错误状态 |
+| | `cleanup()` | 清理上一题的状态（事件绑定、定时器、DOM 状态） |
+| `app.js` | `init()` | 应用初始化（加载任务→初始化 session→构建语言选择页） |
+| | `buildLangScreen()` | 构建语言选择页面 |
+| | `startQuiz()` / `showCurrentQuestion()` | 开始/展示当前题目 |
+| | `submitAndAdvance(q)` | 提交行为数据到后端并推进到下一题 |
+| | `showReport()` | 生成诊断报告（正确率、逐题详情、错因分布） |
+| | `buildTagReport()` | 统计 Type A-E 修改标记并渲染柱状图 |
+
+### CSS 设计
+
+| 特性 | 实现 |
+|------|------|
+| **设计风格** | 中国风暖色调（宣纸底色 `#fdfaf3`、印章红 `#c43a31`、金色 `#b8860b`） |
+| **中文字体** | 楷体优先：`KaiTi, STKaiti, Noto Serif SC` |
+| **布局** | Flexbox 为主，最大宽度 680px 居中 |
+| **响应式** | `@media (max-width: 500px)` 移动端适配 |
+| **四屏切换** | `.screen { display: none }` + `.screen.active { display: block }` |
+| **按钮动效** | `transform: translateY(-1px)` + `box-shadow` hover 效果 |
+| **进度条** | 金色→红色渐变进度条（`transition: width 0.35s`） |
+| **注视点遮罩** | 全屏固定层，`opacity` 淡入淡出 |
+| **反馈面板** | 绿色 ✓ 正确 / 红色 ✗ 错误，逐行展示 |
+| **汉字追踪器** | 方格展示每个字的输入状态（空/正确绿色/错误红色） |
+
+---
+
+## 🧪 测试
+
+| 测试文件 | 内容 |
+|----------|------|
+| `tests/test_api.py` | 单元测试——直接导入 server.py 调用函数，验证：init_db、load_questions（各题型数量）、sync_questions_to_db、api_get_tasks、api_session_init、api_submit_trial、错误处理（缺字段、无效 action_log） |
+| `tests/test_backend.py` | 集成测试——启动 HTTP 服务器，通过 `urllib.request` 发起真实 HTTP 请求，验证：GET /api/get_tasks、GET /api/session/init、POST /api/submit_trial、静态文件服务（HTML/CSS/JS）、数据库完整性 |
+
+运行方式：
+```bash
+cd ThesisProject
+python tests/test_api.py      # 单元测试（无需启动服务器）
+python tests/test_backend.py  # 集成测试（自动启动/停止服务器）
+```
+
+---
+
+## 🚀 启动方式
+
+```bash
+cd /home/suyuwenwenwen/ThesisProject
+python server.py
+```
+
+访问 `http://localhost:5000`
+
+服务启动时自动：
+1. 如 `data.db` 不存在则执行 `schema.sql` 建表
+2. 从 `data/questions/*/questions.json` 读取并同步题目到数据库
+3. 开始监听 HTTP 请求
+
+---
+
+## 📊 总题量统计
+
+| 题型 | 数量 |
+|------|------|
+| T1 形旁辨析 | 2 |
+| T2 拼音输入 | 6 |
+| T3 模糊音判断 | 2 |
+| T4 语境选词 | 2 |
+| T5 形近字辨识 | 2 |
+| T6 小作文 | 1 |
+| **合计** | **15 题** |
+
+---
+
+## 🔑 核心技术栈总结
+
+- **后端**：Python 3（仅标准库：`http.server` + `sqlite3` + `json` + `uuid`）
+- **前端**：原生 JavaScript（零 npm 依赖、零框架）、HTML5、CSS3
+- **数据库**：SQLite（WAL 模式）
+- **国际化**：前端 JS 字典 + `[data-i18n]` 属性驱动
+- **计时**：`performance.now()` 毫秒级高精度计时
+- **行为记录**：完整 IME 事件链路（compositionstart → compositionupdate → compositionend → input）+ 修改模式检测
+- **测试**：Python `unittest` 风格 + `importlib` 模块导入 + subprocess 集成测试
+
+---
+
+## 📝 变更日志（按时间顺序）
+
+### 2026-06-26 — Excel 导出与会话级数据打包
+- 新增会话级 Excel 导出接口：`POST /api/export_session`
+- 导出工作簿包含两张表：`session_summary` 与 `action_log_detail`
+- `session_summary` 汇总每道题的题目信息、正确性、时长、修改行为计数和分析摘要
+- `action_log_detail` 保留每条行为事件的完整 JSON 记录，便于后续深度分析
+- 报告页新增“导出 Excel”按钮，点击后下载包含本次会话全部行为轨迹的 `.xlsx` 文件
+- 回归测试已覆盖导出接口，确保生成的 Excel 文件具有有效的 Office Open XML 头
+
+### 2026-06-26 — 行为日志与报告增强
+- 扩展了 `logger.js` 的事件采集范围，覆盖更多输入与修改行为线索
+- 报告页新增逐题修改摘要与错误类型分布展示
+- 每次提交的 trial 数据会同步携带分析摘要，便于后续统计与导出
+
+### 2026-06-26 — 静态资源与首屏渲染修复
+- 修复了 Windows 环境下静态资源路径处理导致的 CSS/JS 404 问题
+- 补齐了报告页所需 DOM 节点，避免初始化时报错
+
+### 2026-07-19 — 固定顺序出题与预处理选项顺序
+- 取消了按题型内随机打乱的抽题逻辑，改为所有题目按固定顺序依次出题，便于标准化能力测试
+- 选择题选项改为在题目加载阶段进行一次预处理打乱，避免前端渲染时再做随机化，逻辑更清晰且结果更稳定
+- 题目顺序与选项顺序现在都由服务端统一生成，确保不同被试看到的题目顺序一致
+
+### 2026-07-19 — 修复题目跳过问题并简化结果页
+- 修复了前端翻页时重复触发提交/推进导致的“只显示奇数题”的问题，确保每道题都会正常推进到下一题
+- 移除了题间注视点遮罩的流程，当前测试中不再显示注视点界面
+- 将测试结果页精简为仅展示答对题目数量（如 10/15），并加入了多语种感谢语，便于被试结束后获得更直接的反馈
+- 后端实验数据导出逻辑保持不变，仍保留会话级 Excel 导出与原有行为日志结构
+
+### 2026-08-02 — 修复"下一题"双处理器跳题 bug（恢复完整的 FlexKeyLogger 数据导出）
+**问题定位**：`btn-next` 同时挂着两个点击处理器：
+1. `attachGlobalHandlers` 中的 `addEventListener('click', () => advanceQuestion())`——直接推进、**跳过当前题提交**
+2. `showCurrentQuestion` 中的 `onclick = () => submitAndAdvance(q)`——提交后推进
+
+两个处理器每次点击都同时触发，导致：奇数题从未提交、偶数题以空日志（duration≈0ms）提交、作文题永远不被正确提交（其日志被记到上一题的 question_id 下）。最终自动导出的 Excel 只含约半数题目、且无作文数据，表现为"导出不可用/不完整"。
+
+**修复内容**：
+- `app.js`：删除 `btn-next` 上冗余的 `addEventListener('click', advanceQuestion)`（根因）；`showCurrentQuestion` 对所有题型（含作文）统一重新绑定 `btn-next.onclick`，消除上一题残留处理器；`advanceQuestion` 在渲染下一题前复位 `isAdvancing`
+- `question-engine.js`：移除废弃的 `onComplete` 回调机制（作文改由"下一题"按钮正常提交）；修复输入事件监听器随题目累积的泄漏（字符追踪器/字数统计）
+- `server.py`：修复 `serve_static` 在 Windows 下 `static/` 前缀剥离失败（正斜杠 vs 反斜杠）导致的 `/static/...` 404，并增加路径穿越防护；精简导出工作簿中题型×修改指标区分逻辑
+- `tests/`：修复 `test_backend.py` 硬编码 Linux 路径、`select.select` 不支持 Windows 管道、子进程输出缓冲、服务器未就绪竞态、GBK 无法输出 emoji 等问题；`test_api.py` 增加 UTF-8 输出配置
+- **验证**：浏览器端到端跑完整 15 题（含作文），确认 15 题全部提交、作文携带 `is_last_trial=true`、报告正确计分（14/14）、自动导出 `session_summary`（15 行）+ `action_log_detail`（73 行）数据完整
+
+### 2026-08-04 — 前端交互优化 + 移除作文题 + 部署就绪
+**交互与界面**
+- 语言页：选中语言后下方显示「选择 {nativeName} 进行测试」反馈句（nativeName 用该语言母语表达，反馈句按所选语言本地化）；底部按钮改为圆形 ✅ 图标
+- 欢迎页：新增三段多语种提示（感谢语 / 测试简介"这是一个关于拼音输入时汉字辨认效率的小测试" / 约 5 分钟专注提醒）；姓名标签改为"真实姓名或昵称/代号"（en nickname / vi biệt danh / ja ニックネーム / ko 닉네임）
+- 移除作文题：`QUESTION_TYPES` 删除 essay（题量 15→14），渲染代码与题目数据保留可逆；报告自动以 14 题为分母
+- 报告页：只显示所选语言的答谢语（"非常感谢您抽出宝贵时间参加这个测试！😊"）+ 🎉 图标；移除分数展示与"重新开始"按钮（不给被试反馈效应，对实验更规范）
+- 丝滑 + 无滚动：`html/body overflow:hidden` 锁定视口、`.app-shell` 100dvh flex 布局、屏幕切换淡入动画、反馈面板/语言反馈句淡入、极端小屏仅卡片内部滚动；`init()` 期间显示加载动画（海外网络慢时体验更友好）
+
+**部署就绪**
+- `PORT` / `DATA_DIR` 支持环境变量（云端挂载持久磁盘时防重启丢数据）
+- 新增 `requirements.txt`（openpyxl）
+- 新增管理员下载接口 `GET /api/admin/sessions?token=xxx`：把所有会话 Excel 打包 zip 下载（口令从 `ADMIN_TOKEN` 环境变量读取）
+- 新增邮件推送：每场测试完成自动把该会话 xlsx 以附件发送到研究者邮箱（`SMTP_*` / `MAIL_TO` 环境变量，未配置或发送失败仅记日志）
+- 前端提交容错：提交失败自动重试 3 次，仍失败则暂存到 localStorage，下次打开页面自动补交
+- **验证**：单元/集成测试全绿（14 题）；浏览器端到端 14 题全流程通过（越南语界面、报告只显示越南语答谢语、无滚动条）；管理员接口 403/200 鉴权正确；自动导出正常
+

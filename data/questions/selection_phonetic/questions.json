@@ -1,0 +1,40 @@
+[
+  {
+    "id": "sp_001",
+    "question_type": "selection_phonetic",
+    "stimulus_context": "A: sh\u00ec qing  B: s\u00ec qing  C: sh\u00ec qin  D: s\u00ec qin",
+    "target_word": "sh\u00ec qing",
+    "prompt_i18n": {
+      "zh": "\u300c\u4e8b\u60c5\u300d\u7684\u6b63\u786e\u62fc\u97f3\u662f\u54ea\u4e00\u4e2a\uff1f",
+      "en": "Which is the correct pinyin for 'sh\u00ec qing (matter / thing)'?",
+      "vi": "\u0110\u00e2u l\u00e0 phi\u00ean \u00e2m \u0111\u00fang c\u1ee7a 'sh\u00ec qing (s\u1ef1 vi\u1ec7c)'?",
+      "ja": "\u300c\u4e8b\u60c5\uff08\u3053\u3068\u304c\u3089\uff09\u300d\u306e\u6b63\u3057\u3044\u30d4\u30f3\u30a4\u30f3\u306f\u3069\u308c\u3067\u3059\u304b\uff1f",
+      "ko": "'\u4e8b\u60c5(\uc77c, \uc0ac\uac74)'\uc758 \uc62c\ubc14\ub978 \ubcd1\uc74c\uc740?"
+    },
+    "options": [
+      { "char": "sh\u00ec qing", "label": "A", "is_target": true, "distractor_type": null },
+      { "char": "s\u00ec qing", "label": "B", "is_target": false, "distractor_type": "retroflex_confusion" },
+      { "char": "sh\u00ec qin", "label": "C", "is_target": false, "distractor_type": "nasal_confusion" },
+      { "char": "s\u00ec qin", "label": "D", "is_target": false, "distractor_type": "double_confusion" }
+    ]
+  },
+  {
+    "id": "sp_002",
+    "question_type": "selection_phonetic",
+    "stimulus_context": "A: shu\u00ec ji\u00e0o  B: shu\u00ed ji\u00e0o  C: shu\u01d0 ji\u00e0o  D: su\u00ec ji\u00e0o",
+    "target_word": "shu\u00ec ji\u00e0o",
+    "prompt_i18n": {
+      "zh": "\u300c\u7761\u89c9\u300d\u7684\u6b63\u786e\u62fc\u97f3\u662f\u54ea\u4e00\u4e2a\uff1f",
+      "en": "Which is the correct pinyin for 'shu\u00ec ji\u00e0o (to sleep)'?",
+      "vi": "\u0110\u00e2u l\u00e0 phi\u00ean \u00e2m \u0111\u00fang c\u1ee7a 'shu\u00ec ji\u00e0o (ng\u1ee7)'?",
+      "ja": "\u300c\u5bdd\u308b\u300d\u3092\u610f\u5473\u3059\u308b\u300c\u7761\u89c9\u300d\u306e\u6b63\u3057\u3044\u30d4\u30f3\u30a4\u30f3\u306f\u3069\u308c\u3067\u3059\u304b\uff1f",
+      "ko": "'\u7761\u89c9(\uc7a0\uc790\ub2e4)'\uc758 \uc62c\ubc14\ub978 \ubcd1\uc74c\uc740?"
+    },
+    "options": [
+      { "char": "shu\u00ec ji\u00e0o", "label": "A", "is_target": true, "distractor_type": null },
+      { "char": "shu\u00ed ji\u00e0o", "label": "B", "is_target": false, "distractor_type": "tone_confusion" },
+      { "char": "shu\u01d0 ji\u00e0o", "label": "C", "is_target": false, "distractor_type": "tone_confusion" },
+      { "char": "su\u00ec ji\u00e0o", "label": "D", "is_target": false, "distractor_type": "retroflex_confusion" }
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "sc_001",
+    "question_type": "selection_context",
+    "stimulus_context": "他今天穿了一件很漂亮的西____。",
+    "target_word": "服",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      { "char": "服", "label": "A", "is_target": true, "distractor_type": null },
+      { "char": "伏", "label": "B", "is_target": false, "distractor_type": "homophone_low_freq" },
+      { "char": "福", "label": "C", "is_target": false, "distractor_type": "homophone_high_freq" },
+      { "char": "复", "label": "D", "is_target": false, "distractor_type": "homophone_high_freq" }
+    ]
+  },
+  {
+    "id": "sc_002",
+    "question_type": "selection_context",
+    "stimulus_context": "他跑____很快。",
+    "target_word": "得",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      { "char": "得", "label": "A", "is_target": true, "distractor_type": null },
+      { "char": "的", "label": "B", "is_target": false, "distractor_type": "grammar_homophone" },
+      { "char": "地", "label": "C", "is_target": false, "distractor_type": "grammar_homophone" },
+      { "char": "德", "label": "D", "is_target": false, "distractor_type": "homophone_irrelevant" }
+    ]
+  }
+]

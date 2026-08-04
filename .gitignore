@@ -1,0 +1,18 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 运行时数据（云端由 DATA_DIR 持久磁盘生成，不入库）
+data.db
+data.db-journal
+data.db-wal
+data.db-shm
+exports/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# Windows 下载标记
+*.Zone.Identifier
