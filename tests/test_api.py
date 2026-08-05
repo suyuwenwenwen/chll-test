@@ -51,8 +51,8 @@ for lv in ("hsk12", "hsk34"):
         t = q.get("question_type", "unknown")
         type_counts[t] = type_counts.get(t, 0) + 1
     print(f"  {lv}: {len(levels[lv])} questions -> {type_counts}")
-    assert len(levels[lv]) == 16, f"{lv} should have 16 questions"
-    assert type_counts["essay"] == 1, f"{lv} should include essay"
+    assert len(levels[lv]) == 17, f"{lv} should have 17 questions"
+    assert type_counts["essay"] == 2, f"{lv} should include 2 essays"
     for t in ("selection_radical", "pinyin_input", "selection_phonetic",
               "selection_context", "selection_graphic"):
         assert type_counts.get(t) == 3, f"{lv}/{t} should have 3 questions"
@@ -86,7 +86,7 @@ print("✅ Test 4: api_get_tasks without level returns 400")
 for lv in ("hsk12", "hsk34"):
     status, result = server.api_get_tasks({"level": lv})
     assert status == 200
-    assert result["total"] == 16, f"{lv} total = {result['total']}"
+    assert result["total"] == 17, f"{lv} total = {result['total']}"
     assert result["level"] == lv
     qtypes = [t["question_type"] for t in result["tasks"]]
     assert qtypes[-1] == "essay", f"{lv} last task should be essay, got {qtypes[-1]}"
@@ -98,11 +98,23 @@ for lv in ("hsk12", "hsk34"):
     print(f"✅ Test 4b: api_get_tasks(level={lv}) returns {result['total']} tasks, "
           f"first={qtypes[0]}, last={qtypes[-1]}")
 
-# Verify task structure & essay images
+# Verify task structure & essay images (two essays: picture + hometown)
 task = result["tasks"][-1]
 assert "id" in task and "data_json" in task and "level" in task
-assert "images" in task["data_json"] and len(task["data_json"]["images"]) == 3
-print(f"  Essay has {len(task['data_json']['images'])} images: {task['data_json']['images']}")
+essay_types = [t for t in result["tasks"] if t["question_type"] == "essay"]
+assert len(essay_types) == 2, f"Should be 2 essays, got {len(essay_types)}"
+picture_essay, hometown_essay = essay_types[0], essay_types[1]
+assert len(picture_essay["data_json"]["images"]) == 3
+assert len(hometown_essay["data_json"]["images"]) == 0
+assert "scenario_i18n" in picture_essay["data_json"]
+assert "scenario_i18n" in hometown_essay["data_json"]
+print(f"  Essay 1 (picture): {len(picture_essay['data_json']['images'])} images")
+print(f"  Essay 2 (hometown): {len(hometown_essay['data_json']['images'])} images, has scenario_i18n")
+
+# Verify stimulus_i18n present on a selection question
+sel_task = next(t for t in result["tasks"] if t["question_type"] == "selection_radical")
+assert "stimulus_i18n" in sel_task["data_json"], "selection task should carry stimulus_i18n"
+print(f"  selection_radical carries stimulus_i18n: yes")
 
 # Test 5: API session_init
 status, result = server.api_session_init()

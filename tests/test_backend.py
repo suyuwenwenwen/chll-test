@@ -66,14 +66,14 @@ if data is not None:
     print(f"  ✅ hsk12: {data['total']} tasks")
     for t in data["tasks"]:
         print(f"    [{t['question_type']}] {t['target_word']}")
-    assert data["total"] == 16
+    assert data["total"] == 17
     assert data["tasks"][-1]["question_type"] == "essay"
 else:
     raise SystemExit("❌ /api/get_tasks?level=hsk12 never responded")
 
 data34 = fetch_json(f"{base}/api/get_tasks?level=hsk34")
 print(f"  ✅ hsk34: {data34['total']} tasks (last = {data34['tasks'][-1]['question_type']})")
-assert data34["total"] == 16
+assert data34["total"] == 17
 assert data34["tasks"][-1]["question_type"] == "essay"
 
 # Missing level should 400
@@ -136,7 +136,7 @@ try:
     lv = conn.execute("SELECT DISTINCT level FROM questions").fetchall()
     conn.close()
     print(f"  ✅ questions: {q_count}, experiment_data: {d_count}, levels: {[r['level'] for r in lv]}")
-    assert q_count == 32
+    assert q_count == 34
     assert {"hsk12", "hsk34"} <= {r["level"] for r in lv}
 except Exception as e:
     print(f"  ❌ {e}")

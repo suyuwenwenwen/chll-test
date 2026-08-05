@@ -2,6 +2,12 @@
   {
     "id": "sc_hsk12_001",
     "stimulus_context": "我们____是学生。",
+    "stimulus_i18n": {
+      "en": "We ____ are students.",
+      "vi": "Chúng tôi ____ là học sinh.",
+      "ja": "私たち____は学生です。",
+      "ko": "우리____은(는) 학생입니다."
+    },
     "target_word": "都",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -36,6 +42,12 @@
   {
     "id": "sc_hsk12_002",
     "stimulus_context": "今天天气____好。",
+    "stimulus_i18n": {
+      "en": "The weather is ____ good today.",
+      "vi": "Hôm nay thời tiết ____ tốt.",
+      "ja": "今日の天気は____いいです。",
+      "ko": "오늘 날씨가 ____ 좋습니다."
+    },
     "target_word": "很",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -70,6 +82,12 @@
   {
     "id": "sc_hsk12_003",
     "stimulus_context": "我____一个中国朋友。",
+    "stimulus_i18n": {
+      "en": "I ____ a Chinese friend.",
+      "vi": "Tôi ____ một người bạn Trung Quốc.",
+      "ja": "私____中国人の友達がいます。",
+      "ko": "나는 중국인 친구가 ____."
+    },
     "target_word": "有",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",

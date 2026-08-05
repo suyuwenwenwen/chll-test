@@ -2,6 +2,12 @@
   {
     "id": "sr_hsk34_001",
     "stimulus_context": "哪个字跟「水」有关？",
+    "stimulus_i18n": {
+      "en": "Which character relates to water?",
+      "vi": "Chữ nào liên quan đến nước?",
+      "ja": "「水」に関係する漢字はどれですか？",
+      "ko": "다음 중 '물'과 관련된 한자는?"
+    },
     "target_word": "河",
     "prompt_i18n": {
       "zh": "请选择正确的字：",
@@ -36,6 +42,12 @@
   {
     "id": "sr_hsk34_002",
     "stimulus_context": "哪个字跟「手」有关？",
+    "stimulus_i18n": {
+      "en": "Which character relates to hands?",
+      "vi": "Chữ nào liên quan đến tay?",
+      "ja": "「手」に関係する漢字はどれですか？",
+      "ko": "다음 중 '손'과 관련된 한자는?"
+    },
     "target_word": "搬",
     "prompt_i18n": {
       "zh": "请选择正确的字：",
@@ -70,6 +82,12 @@
   {
     "id": "sr_hsk34_003",
     "stimulus_context": "哪个字表示「干净、明白」的意思？",
+    "stimulus_i18n": {
+      "en": "Which character means clear / clean?",
+      "vi": "Chữ nào có nghĩa là sạch / rõ ràng?",
+      "ja": "「清らか・はっきり」という意味の漢字はどれですか？",
+      "ko": "'맑다, 분명하다'의 뜻을 가진 한자는?"
+    },
     "target_word": "清",
     "prompt_i18n": {
       "zh": "请选择正确的字：",

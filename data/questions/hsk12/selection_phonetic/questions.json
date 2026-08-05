@@ -2,6 +2,12 @@
   {
     "id": "sp_hsk12_001",
     "stimulus_context": "睡觉",
+    "stimulus_i18n": {
+      "en": "sleep",
+      "vi": "ngủ",
+      "ja": "寝る",
+      "ko": "자다"
+    },
     "target_word": "shuìjiào",
     "prompt_i18n": {
       "zh": "请选择正确的拼音：",
@@ -36,6 +42,12 @@
   {
     "id": "sp_hsk12_002",
     "stimulus_context": "四",
+    "stimulus_i18n": {
+      "en": "four",
+      "vi": "bốn",
+      "ja": "四（よん）",
+      "ko": "넷(사)"
+    },
     "target_word": "sì",
     "prompt_i18n": {
       "zh": "请选择正确的拼音：",
@@ -70,6 +82,12 @@
   {
     "id": "sp_hsk12_003",
     "stimulus_context": "钱",
+    "stimulus_i18n": {
+      "en": "money",
+      "vi": "tiền",
+      "ja": "お金",
+      "ko": "돈"
+    },
     "target_word": "qián",
     "prompt_i18n": {
       "zh": "请选择正确的拼音：",

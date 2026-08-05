@@ -10,6 +10,20 @@ window.CHLL = window.CHLL || {};
   const $ = NS.$;
   const i18n = NS.i18n;
 
+  // ── Stimulus translation ────────────────────────────────
+  // 在中文题干下方追加对应语言的翻译（与中文同等形式，平实显示不强调）。
+  function renderStimulusTranslation(q, contextEl) {
+    const data = q.data_json || {};
+    const lang = i18n.getLang();
+    if (lang === 'zh') return; // 中文界面无需翻译
+    const trans = (data.stimulus_i18n || {})[lang] || (data.stimulus_i18n || {}).en || '';
+    if (!trans) return;
+    const div = document.createElement('div');
+    div.className = 'stimulus-translation';
+    div.textContent = trans;
+    contextEl.appendChild(div);
+  }
+
   // ── Build selection question UI (T1, T3, T4, T5) ────────
   function renderSelection(q) {
     const data = q.data_json || {};
@@ -20,6 +34,7 @@ window.CHLL = window.CHLL || {};
     const contextEl = $('stim-context');
     contextEl.textContent = q.stimulus_context;
     contextEl.style.display = '';
+    renderStimulusTranslation(q, contextEl);
 
     const promptEl = $('stim-prompt');
     promptEl.textContent = i18n.get(q.prompt_i18n);
@@ -134,6 +149,7 @@ window.CHLL = window.CHLL || {};
     const contextEl = $('stim-context');
     contextEl.textContent = q.stimulus_context;
     contextEl.style.display = '';
+    renderStimulusTranslation(q, contextEl);
 
     // Show prompt
     const promptEl = $('stim-prompt');
@@ -222,13 +238,26 @@ window.CHLL = window.CHLL || {};
   function renderEssay(q) {
     const data = q.data_json || {};
 
-    // Show scenario
+    // Show scenario (中文在上，翻译在下)
     const contextEl = $('stim-context');
     contextEl.innerHTML = '';
     const scenarioDiv = document.createElement('div');
     scenarioDiv.className = 'essay-scenario';
-    scenarioDiv.textContent = i18n.get(data.scenario_i18n || {});
+    const scenarioZh = (data.scenario_i18n || {}).zh || i18n.get(data.scenario_i18n || {});
+    scenarioDiv.textContent = scenarioZh;
     contextEl.appendChild(scenarioDiv);
+
+    // 中文场景下方的对应语言翻译（与中文同等形式，不强调）
+    const lang = i18n.getLang();
+    if (lang !== 'zh') {
+      const trans = (data.scenario_i18n || {})[lang] || (data.scenario_i18n || {}).en || '';
+      if (trans) {
+        const transDiv = document.createElement('div');
+        transDiv.className = 'stimulus-translation essay-translation';
+        transDiv.textContent = trans;
+        contextEl.appendChild(transDiv);
+      }
+    }
     contextEl.style.display = '';
 
     // Show sequential pictures (看图写话：3 张有顺序的图片)

@@ -507,6 +507,20 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   box-shadow: 0 2px 10px rgba(196, 58, 49, 0.12);
 }
 
+/* 中文题干下方的对应语言翻译 —— 与中文同等形式，平实显示不强调 */
+.stimulus-translation {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #8c857a;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+/* 作文场景翻译：场景本身左对齐，翻译也左对齐 */
+.essay-translation {
+  text-align: left;
+}
+
 .blank-slot {
   display: inline-block;
   min-width: 60px;

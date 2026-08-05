@@ -1,7 +1,13 @@
 [
   {
     "id": "sg_hsk12_001",
-    "stimulus_context": "妈妈去超市____东西。",
+    "stimulus_context": "她在商店____了一件新衣服。",
+    "stimulus_i18n": {
+      "en": "She ____ a new dress in the store.",
+      "vi": "Cô ấy ____ một chiếc váy mới ở cửa hàng.",
+      "ja": "彼女は店で新しい服を____。",
+      "ko": "그녀는 상점에서 새 옷을 ____."
+    },
     "target_word": "买",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -36,6 +42,12 @@
   {
     "id": "sg_hsk12_002",
     "stimulus_context": "今____是星期五。",
+    "stimulus_i18n": {
+      "en": "Today is Friday.",
+      "vi": "Hôm nay là thứ Sáu.",
+      "ja": "今日は金曜日です。",
+      "ko": "오늘은 금요일입니다."
+    },
     "target_word": "天",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -70,6 +82,12 @@
   {
     "id": "sg_hsk12_003",
     "stimulus_context": "现在是上____，我们十点上课。",
+    "stimulus_i18n": {
+      "en": "It is now morning; we have class at ten.",
+      "vi": "Bây giờ là buổi sáng, chúng tôi học lúc mười giờ.",
+      "ja": "今は午前で、私たちは十時に授業があります。",
+      "ko": "지금은 오전이고, 우리는 열 시에 수업이 있습니다."
+    },
     "target_word": "午",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",

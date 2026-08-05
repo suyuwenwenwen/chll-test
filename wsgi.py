@@ -3,7 +3,9 @@
 
 部署步骤（PythonAnywhere）：
 1. 把本项目放到 /home/<你的用户名>/chll-test/
-2. 编辑本文件底部的"部署配置"，填入你的 ADMIN_TOKEN / SMTP_* / MAIL_TO
+2. 复制 local_config.example.py 为 local_config.py，填入真实值
+   （ADMIN_TOKEN / SMTP_* / MAIL_TO）。local_config.py 已被 .gitignore 忽略，
+   只存在服务器上，git pull 永不冲突。）
 3. Web 页新建 Web App → Manual configuration → Python 3.10
    - Source code:      /home/<你的用户名>/chll-test
    - Working directory:/home/<你的用户名>/chll-test
@@ -16,11 +18,18 @@ import os
 import sys
 from urllib.parse import parse_qs
 
-# 确保能找到同目录的 server.py
+# 确保能找到同目录的 server.py 与 local_config.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-# ── 部署配置（在 PythonAnywhere 上编辑本文件，替换成你的真实值） ─────────
-# 注意：这些值只保存在 PythonAnywhere 上，不会进 GitHub，安全。
+# ── 部署配置 ───────────────────────────────────────────────
+# 推荐方式：复制 local_config.example.py 为 local_config.py 并填写真实值。
+# local_config.py 被 .gitignore 忽略，只在 PythonAnywhere 上存在，pull 永不冲突。
+# 若不存在（本地开发），以下 setdefault 提供占位默认值。
+try:
+    import local_config  # noqa: F401  —— 设置 os.environ（ADMIN_TOKEN/SMTP_*/MAIL_TO/DATA_DIR）
+except ImportError:
+    pass
+
 os.environ.setdefault("ADMIN_TOKEN", "改成你的管理员口令")
 os.environ.setdefault("SMTP_HOST", "smtp.qq.com")          # 发件邮箱 SMTP 服务器
 os.environ.setdefault("SMTP_PORT", "465")

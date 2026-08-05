@@ -2,6 +2,12 @@
   {
     "id": "sr_hsk12_001",
     "stimulus_context": "哪个字跟「说话、请求」有关？",
+    "stimulus_i18n": {
+      "en": "Which character relates to speaking / requesting?",
+      "vi": "Chữ nào liên quan đến nói / yêu cầu?",
+      "ja": "「話す・お願いする」に関係する漢字はどれですか？",
+      "ko": "다음 중 '말하다, 부탁하다'와 관련된 한자는?"
+    },
     "target_word": "请",
     "prompt_i18n": {
       "zh": "请选择正确的字：",
@@ -36,6 +42,12 @@
   {
     "id": "sr_hsk12_002",
     "stimulus_context": "哪个字跟「水」有关？",
+    "stimulus_i18n": {
+      "en": "Which character relates to water?",
+      "vi": "Chữ nào liên quan đến nước?",
+      "ja": "「水」に関係する漢字はどれですか？",
+      "ko": "다음 중 '물'과 관련된 한자는?"
+    },
     "target_word": "洗",
     "prompt_i18n": {
       "zh": "请选择正确的字：",
@@ -70,6 +82,12 @@
   {
     "id": "sr_hsk12_003",
     "stimulus_context": "哪个字表示「用手做的动作」？",
+    "stimulus_i18n": {
+      "en": "Which character means a hand action?",
+      "vi": "Chữ nào chỉ hành động dùng tay?",
+      "ja": "「手で行う動作」を表す漢字はどれですか？",
+      "ko": "'손으로 하는 동작'을 나타내는 한자는?"
+    },
     "target_word": "打",
     "prompt_i18n": {
       "zh": "请选择正确的字：",

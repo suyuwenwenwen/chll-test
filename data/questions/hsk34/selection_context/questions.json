@@ -2,6 +2,12 @@
   {
     "id": "sc_hsk34_001",
     "stimulus_context": "他____来中国三个月，已经会说很多中文了。",
+    "stimulus_i18n": {
+      "en": "He ____ came to China three months ago, and can already speak a lot of Chinese.",
+      "vi": "Anh ấy ____ đến Trung Quốc ba tháng, đã nói được nhiều tiếng Trung rồi.",
+      "ja": "彼は三か月前に中国に____来て、もう中国語をたくさん話せます。",
+      "ko": "그는 석 달 전에 중국에 ____ 왔는데 벌써 중국어를 많이 할 수 있습니다."
+    },
     "target_word": "才",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -36,6 +42,12 @@
   {
     "id": "sc_hsk34_002",
     "stimulus_context": "门____他关上了。",
+    "stimulus_i18n": {
+      "en": "The door was closed ____ him.",
+      "vi": "Cánh cửa ____ anh ấy đóng lại.",
+      "ja": "ドアは彼____閉められた。",
+      "ko": "문이 그____ 닫혔다."
+    },
     "target_word": "被",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -70,6 +82,12 @@
   {
     "id": "sc_hsk34_003",
     "stimulus_context": "你想喝茶____咖啡？",
+    "stimulus_i18n": {
+      "en": "Do you want tea ____ coffee?",
+      "vi": "Bạn muốn uống trà ____ cà phê?",
+      "ja": "お茶____コーヒー、どちらにしますか？",
+      "ko": "차____ 커피 중 뭘 마실래요?"
+    },
     "target_word": "还是",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",

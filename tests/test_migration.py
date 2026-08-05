@@ -75,6 +75,6 @@ dist = {r["level"]: r["c"] for r in q}
 print("迁移后 questions 分布:", dist)
 print("experiment_data 保留:", exp, "条; test_level 列存在:", "test_level" in cols)
 assert {"legacy", "hsk12", "hsk34"} <= set(dist.keys()), dist
-assert dist["legacy"] == 14 and dist["hsk12"] == 16 and dist["hsk34"] == 16, dist
+assert dist["legacy"] == 14 and dist["hsk12"] == 17 and dist["hsk34"] == 17, dist
 assert exp == 1 and "test_level" in cols
-print("✅ 迁移验证通过：旧14题保留为 legacy，新32题已加入，实验数据完好")
+print("✅ 迁移验证通过：旧14题保留为 legacy，新34题已加入，实验数据完好")

@@ -5,6 +5,12 @@
     "show_pinyin": true,
     "stimulus_pinyin": "xiè xie",
     "stimulus_context": "朋友帮我拿东西，我说：“____！”",
+    "stimulus_i18n": {
+      "en": "My friend helps me carry things, and I say: “____!”",
+      "vi": "Bạn giúp tôi cầm đồ, tôi nói: “____!”",
+      "ja": "友達が荷物を持ってくれました。私は「____！」と言います。",
+      "ko": "친구가 내 짐을 들어줘서 나는 \"____!\"라고 말합니다."
+    },
     "prompt_i18n": {
       "zh": "请根据拼音输入正确的汉字：",
       "en": "Type the correct characters for the pinyin:",
@@ -22,6 +28,12 @@
     "show_pinyin": true,
     "stimulus_pinyin": "xué xiào",
     "stimulus_context": "我每天去____上课、学习。",
+    "stimulus_i18n": {
+      "en": "I go to ____ every day to attend class and study.",
+      "vi": "Mỗi ngày tôi đến ____ để học bài.",
+      "ja": "私は毎日____へ行って授業を受け、勉強します。",
+      "ko": "나는 매일 ____에 가서 수업을 듣고 공부합니다."
+    },
     "prompt_i18n": {
       "zh": "请根据拼音输入正确的汉字：",
       "en": "Type the correct characters for the pinyin:",
@@ -39,6 +51,12 @@
     "show_pinyin": false,
     "stimulus_pinyin": "",
     "stimulus_context": "妈妈去超市____水果和牛奶。",
+    "stimulus_i18n": {
+      "en": "Mom goes to the supermarket to ____ fruit and milk.",
+      "vi": "Mẹ đi siêu thị để ____ trái cây và sữa.",
+      "ja": "母はスーパーへ果物と牛乳を____に行きます。",
+      "ko": "엄마는 슈퍼마켓에 가서 과일과 우유를 ____."
+    },
     "prompt_i18n": {
       "zh": "请根据语境输入对应的汉字（提示：mǎi）：",
       "en": "Type the characters based on context (hint: mǎi):",

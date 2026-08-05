@@ -2,6 +2,12 @@
   {
     "id": "sg_hsk34_001",
     "stimulus_context": "他____经吃过饭了。",
+    "stimulus_i18n": {
+      "en": "He has ____ eaten.",
+      "vi": "Anh ấy ____ ăn cơm rồi.",
+      "ja": "彼は____食事を済ませました。",
+      "ko": "그는 ____ 밥을 먹었습니다."
+    },
     "target_word": "已",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -36,6 +42,12 @@
   {
     "id": "sg_hsk34_002",
     "stimulus_context": "今天是周____，不用上班。",
+    "stimulus_i18n": {
+      "en": "Today is the weekend, no need to go to work.",
+      "vi": "Hôm nay là cuối tuần, không cần đi làm.",
+      "ja": "今日は週末で、仕事に行く必要はありません。",
+      "ko": "오늘은 주말이라 출근할 필요가 없습니다."
+    },
     "target_word": "末",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",
@@ -70,6 +82,12 @@
   {
     "id": "sg_hsk34_003",
     "stimulus_context": "他每天早上____查身体，很注意健康。",
+    "stimulus_i18n": {
+      "en": "He ____ his body every morning and pays attention to his health.",
+      "vi": "Mỗi sáng anh ấy ____ sức khỏe, rất chú ý đến sức khỏe.",
+      "ja": "彼は毎朝体を____して、健康にとても気をつけています。",
+      "ko": "그는 매일 아침 몸을 ____하고 건강에 매우 신경 씁니다."
+    },
     "target_word": "检",
     "prompt_i18n": {
       "zh": "请选择正确的字填空：",

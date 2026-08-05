@@ -5,6 +5,12 @@
     "show_pinyin": true,
     "stimulus_pinyin": "jiàn kāng",
     "stimulus_context": "多运动，身体才会____。",
+    "stimulus_i18n": {
+      "en": "Only with more exercise will the body be ____.",
+      "vi": "Chỉ khi tập thể dục nhiều, cơ thể mới ____.",
+      "ja": "運動を多くすればするほど、体は____になります。",
+      "ko": "운동을 많이 해야 몸이 ____해집니다."
+    },
     "prompt_i18n": {
       "zh": "请根据拼音输入正确的汉字：",
       "en": "Type the correct characters for the pinyin:",
@@ -22,6 +28,12 @@
     "show_pinyin": true,
     "stimulus_pinyin": "lǚ xíng",
     "stimulus_context": "暑假我想和朋友一起去北京____。",
+    "stimulus_i18n": {
+      "en": "During summer break I want to ____ to Beijing with a friend.",
+      "vi": "Kỳ nghỉ hè tôi muốn cùng bạn ____ đến Bắc Kinh.",
+      "ja": "夏休みに友達と一緒に北京へ____たいです。",
+      "ko": "여름방학에 친구와 함께 베이징으로 ____ 가고 싶습니다."
+    },
     "prompt_i18n": {
       "zh": "请根据拼音输入正确的汉字：",
       "en": "Type the correct characters for the pinyin:",
@@ -39,6 +51,12 @@
     "show_pinyin": false,
     "stimulus_pinyin": "",
     "stimulus_context": "等了一个小时，公交车____来了。",
+    "stimulus_i18n": {
+      "en": "After waiting for an hour, the bus ____ came.",
+      "vi": "Đợi một tiếng, xe buýt ____ đến.",
+      "ja": "一時間待って、バスが____来ました。",
+      "ko": "한 시간을 기다리니 버스가 ____ 왔습니다."
+    },
     "prompt_i18n": {
       "zh": "请根据语境输入对应的汉字（提示：zhōng yú）：",
       "en": "Type the characters based on context (hint: zhōng yú):",

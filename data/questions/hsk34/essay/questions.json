@@ -33,5 +33,36 @@
     "max_chars": 500,
     "time_limit_seconds": 600,
     "chat_style": true
+  },
+  {
+    "id": "es_hsk34_002",
+    "question_type": "essay",
+    "target_word": "",
+    "images": [],
+    "scenario_i18n": {
+      "zh": "如果有朋友来到你的故乡，你会给他/她介绍什么呢？\n\n请用中文写一写：你会带朋友去哪里、吃什么特色美食、看什么新奇有趣的东西。\n\n写得越多越好，我们很想知道你的想法！",
+      "en": "If a friend came to your hometown, what would you introduce to him/her?\n\nWrite in Chinese: where would you take your friend, what local food would you eat, and what new and interesting things you would show.\n\nThe more you write, the better — we would love to hear your thoughts!",
+      "vi": "Nếu một người bạn đến quê hương của bạn, bạn sẽ giới thiệu gì cho họ?\n\nHãy viết bằng tiếng Trung: bạn sẽ dẫn bạn đến đâu, ăn món đặc sản gì, xem những thứ mới lạ thú vị gì.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+      "ja": "友達があなたの故郷に来たら、何を紹介しますか？\n\n中国語で書いてください：友達をどこへ連れて行くか、どんな名物料理を食べるか、どんな面白いものを見せるか。\n\nたくさん書けば書くほど嬉しいです。",
+      "ko": "친구가 당신의 고향에 온다면 무엇을 소개하겠습니까?\n\n중국어로 써 보세요: 친구를 어디로 데려갈지, 어떤 특산 음식을 먹을지, 어떤 새롭고 재미있는 것을 보여줄지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+    },
+    "prompt_i18n": {
+      "zh": "请用中文写一写你的故乡（写得越多越好！）",
+      "en": "Write about your hometown in Chinese (write as much as you can!)",
+      "vi": "Hãy viết về quê hương của bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
+      "ja": "故郷について中国語で書いてください（たくさん書いてください！）",
+      "ko": "고향에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+    },
+    "hints_i18n": {
+      "zh": "提示词：家乡、旅游景点、特色美食、小吃、文化、朋友、欢迎、下次",
+      "en": "Hint words: hometown, tourist attractions, local food, snacks, culture, friend, welcome, next time",
+      "vi": "Từ gợi ý: quê hương, địa điểm du lịch, đặc sản, đồ ăn vặt, văn hóa, bạn bè, chào mừng, lần sau",
+      "ja": "ヒント：故郷、観光地、名物料理、軽食、文化、友達、歓迎、次回",
+      "ko": "힌트: 고향, 관광지, 향토 음식, 간식, 문화, 친구, 환영, 다음에"
+    },
+    "min_chars": 0,
+    "max_chars": 500,
+    "time_limit_seconds": 600,
+    "chat_style": true
   }
 ]

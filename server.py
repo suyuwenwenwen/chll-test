@@ -192,6 +192,7 @@ def sync_questions_to_db():
         data_json = {}
         data_keys = [
             "options", "show_pinyin", "stimulus_pinyin", "phonetic_trap",
+            "stimulus_i18n",
             "scenario_i18n", "hints_i18n", "min_chars", "max_chars",
             "time_limit_seconds", "chat_style", "images",
         ]

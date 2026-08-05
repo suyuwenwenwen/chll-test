@@ -2,6 +2,12 @@
   {
     "id": "sp_hsk34_001",
     "stimulus_context": "健康",
+    "stimulus_i18n": {
+      "en": "health",
+      "vi": "sức khỏe",
+      "ja": "健康（けんこう）",
+      "ko": "건강"
+    },
     "target_word": "jiànkāng",
     "prompt_i18n": {
       "zh": "请选择正确的拼音：",
@@ -36,6 +42,12 @@
   {
     "id": "sp_hsk34_002",
     "stimulus_context": "旅行",
+    "stimulus_i18n": {
+      "en": "travel",
+      "vi": "du lịch",
+      "ja": "旅行（りょこう）",
+      "ko": "여행"
+    },
     "target_word": "lǚxíng",
     "prompt_i18n": {
       "zh": "请选择正确的拼音：",
@@ -70,6 +82,12 @@
   {
     "id": "sp_hsk34_003",
     "stimulus_context": "清楚",
+    "stimulus_i18n": {
+      "en": "clear",
+      "vi": "rõ ràng",
+      "ja": "はっきり",
+      "ko": "분명하다"
+    },
     "target_word": "qīngchu",
     "prompt_i18n": {
       "zh": "请选择正确的拼音：",
