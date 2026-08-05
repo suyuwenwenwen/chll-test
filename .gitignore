@@ -10,6 +10,15 @@ data.db-wal
 data.db-shm
 exports/
 
+# 参考资料派生文件与原始大图（不入库，可重新生成/由用户自行管理）
+HSK-reference/
+作文图片/
+
+# 早期部署尝试的残留文件（Render/Fly 已弃用，PythonAnywhere 为准）
+fly.toml
+Dockerfile
+.dockerignore
+
 # 系统
 .DS_Store
 Thumbs.db

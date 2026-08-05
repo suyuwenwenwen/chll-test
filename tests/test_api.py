@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Test script for server API logic — no HTTP server needed."""
+"""Test script for server API logic — no HTTP server needed.
+
+覆盖：双级别题库（hsk12 / hsk34）、level 过滤、作文题、test_level 存储、导出。
+"""
 
 import json
 import os
@@ -12,10 +15,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Import from server module
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import importlib.util
 spec = importlib.util.spec_from_file_location(
     "server", os.path.join(ROOT, "server.py")
@@ -31,71 +34,75 @@ if os.path.exists(server.DB_PATH):
 server.init_db()
 print("✅ Test 1: init_db() passed")
 
-# Test 2: Load questions from disk
+# Test 2: Load questions from disk (two levels)
 questions = server.load_questions_from_disk()
 print(f"✅ Test 2: Loaded {len(questions)} questions from disk")
 assert len(questions) > 0, "No questions loaded!"
 
-# Check each type has expected count
-type_counts = {}
+levels = {}
 for q in questions:
-    t = q.get("question_type", "unknown")
-    type_counts[t] = type_counts.get(t, 0) + 1
+    lv = q.get("level", "unknown")
+    levels.setdefault(lv, []).append(q)
+assert set(levels.keys()) == {"hsk12", "hsk34"}, f"Levels: {levels.keys()}"
 
-expected = {
-    "selection_radical": 2,
-    "pinyin_input": 6,
-    "selection_phonetic": 2,
-    "selection_context": 2,
-    "selection_graphic": 2,
-    # "essay": 1,  # 作文题暂未启用
-}
-for t, exp in expected.items():
-    actual = type_counts.get(t, 0)
-    status = "✅" if actual == exp else "❌"
-    print(f"  {status} {t}: {actual} (expected {exp})")
+for lv in ("hsk12", "hsk34"):
+    type_counts = {}
+    for q in levels[lv]:
+        t = q.get("question_type", "unknown")
+        type_counts[t] = type_counts.get(t, 0) + 1
+    print(f"  {lv}: {len(levels[lv])} questions -> {type_counts}")
+    assert len(levels[lv]) == 16, f"{lv} should have 16 questions"
+    assert type_counts["essay"] == 1, f"{lv} should include essay"
+    for t in ("selection_radical", "pinyin_input", "selection_phonetic",
+              "selection_context", "selection_graphic"):
+        assert type_counts.get(t) == 3, f"{lv}/{t} should have 3 questions"
 
 # Test 3: Sync to DB
 server.sync_questions_to_db()
 db = server.get_db()
 count = db.execute("SELECT COUNT(*) as c FROM questions").fetchone()["c"]
+levels_in_db = {
+    r["level"] for r in db.execute("SELECT DISTINCT level FROM questions").fetchall()
+}
 db.close()
 assert count == len(questions), f"DB has {count}, expected {len(questions)}"
-print(f"✅ Test 3: Synced {count} questions to DB")
+assert {"hsk12", "hsk34"} <= levels_in_db
+print(f"✅ Test 3: Synced {count} questions to DB (levels: {sorted(levels_in_db)})")
 
-# Test 4: API get_tasks
+# Test 3b: 幂等——再次同步不应重复插入
+server.sync_questions_to_db()
+db = server.get_db()
+count2 = db.execute("SELECT COUNT(*) as c FROM questions").fetchone()["c"]
+db.close()
+assert count2 == count, f"Resync changed count {count} -> {count2}"
+print(f"✅ Test 3b: Resync is idempotent (still {count2})")
+
+# Test 4: API get_tasks — missing level → 400
 status, result = server.api_get_tasks()
-assert status == 200
-assert result["total"] == len(questions)
-print(f"✅ Test 4: api_get_tasks returns {result['total']} tasks")
+assert status == 400, f"Expected 400, got {status}"
+print("✅ Test 4: api_get_tasks without level returns 400")
 
-# Verify fixed task order (no random within-type shuffling)
-expected_sequence = [
-    (q.get("question_type"), q.get("target_word", ""), q.get("stimulus_context", ""))
-    for q in questions
-]
-actual_sequence = [
-    (task.get("question_type"), task.get("target_word", ""), task.get("stimulus_context", ""))
-    for task in result["tasks"]
-]
-assert actual_sequence == expected_sequence
-print("✅ Test 4: task order follows the fixed predefined sequence")
+# Test 4b: API get_tasks — per level
+for lv in ("hsk12", "hsk34"):
+    status, result = server.api_get_tasks({"level": lv})
+    assert status == 200
+    assert result["total"] == 16, f"{lv} total = {result['total']}"
+    assert result["level"] == lv
+    qtypes = [t["question_type"] for t in result["tasks"]]
+    assert qtypes[-1] == "essay", f"{lv} last task should be essay, got {qtypes[-1]}"
+    assert qtypes[0] == "selection_radical", f"{lv} first task should be selection_radical"
+    # 固定顺序（与磁盘一致）
+    expected_seq = [(q.get("question_type"), q.get("target_word", "")) for q in levels[lv]]
+    actual_seq = [(t["question_type"], t["target_word"]) for t in result["tasks"]]
+    assert actual_seq == expected_seq
+    print(f"✅ Test 4b: api_get_tasks(level={lv}) returns {result['total']} tasks, "
+          f"first={qtypes[0]}, last={qtypes[-1]}")
 
-# Verify task structure
-task = result["tasks"][0]
-assert "id" in task
-assert "question_type" in task
-assert "target_word" in task
-assert "stimulus_context" in task
-assert "prompt_i18n" in task
-assert "data_json" in task
-print(f"  Task fields: {list(task.keys())}")
-print(f"  First task: [{task['question_type']}] {task['target_word']}")
-
-# Verify last task is T5 (essay disabled for now)
-last = result["tasks"][-1]
-assert last["question_type"] == "selection_graphic", f"Last task is {last['question_type']}, expected selection_graphic"
-print(f"  Last task is selection_graphic: ✅")
+# Verify task structure & essay images
+task = result["tasks"][-1]
+assert "id" in task and "data_json" in task and "level" in task
+assert "images" in task["data_json"] and len(task["data_json"]["images"]) == 3
+print(f"  Essay has {len(task['data_json']['images'])} images: {task['data_json']['images']}")
 
 # Test 5: API session_init
 status, result = server.api_session_init()
@@ -103,12 +110,13 @@ assert status == 200
 assert "session_id" in result
 print(f"✅ Test 5: api_session_init returns session_id: {result['session_id'][:8]}...")
 
-# Test 6: API submit_trial
+# Test 6: API submit_trial (with test_level)
 status, result = server.api_submit_trial({
     "session_id": "test-session-001",
     "question_id": 1,
     "participant_name": "测试用户",
     "user_language": "zh",
+    "test_level": "hsk12",
     "action_log": [
         {"event": "stimulus_onset", "ts": 0},
         {"event": "preview_option", "idx": 0, "ts": 1234},
@@ -132,34 +140,25 @@ assert len(log) == 3
 assert log[0]["event"] == "stimulus_onset"
 assert row["is_correct"] == 1
 assert row["participant_name"] == "测试用户"
-print(f"  Stored: is_correct={row['is_correct']}, duration={row['duration_ms']}ms")
-print(f"  Action log events: {[e['event'] for e in log]}")
+assert row["test_level"] == "hsk12"
+print(f"  Stored: is_correct={row['is_correct']}, test_level={row['test_level']}")
 
 # Test 7: auto-export on final trial
 session_id = "test-session-auto-export"
-status, result = server.api_submit_trial({
-    "session_id": session_id,
-    "question_id": 1,
-    "participant_name": "自动导出用户",
-    "user_language": "zh",
-    "action_log": [{"event": "stimulus_onset", "ts": 0}],
-    "is_correct": 1,
-    "duration_ms": 1000,
-    "is_last_trial": True,
-})
-assert status == 201
-export_dir = os.path.join(ROOT, "exports")
+for qid, correct in [(1, 1), (2, 0)]:
+    server.api_submit_trial({
+        "session_id": session_id,
+        "question_id": qid,
+        "participant_name": "自动导出用户",
+        "user_language": "zh",
+        "test_level": "hsk34",
+        "action_log": [{"event": "stimulus_onset", "ts": 0}],
+        "is_correct": correct,
+        "duration_ms": 1000,
+        "is_last_trial": True,
+    })
+export_dir = server.EXPORTS_DIR
 os.makedirs(export_dir, exist_ok=True)
-server.api_submit_trial({
-    "session_id": session_id,
-    "question_id": 2,
-    "participant_name": "自动导出用户",
-    "user_language": "zh",
-    "action_log": [{"event": "stimulus_onset", "ts": 0}],
-    "is_correct": 0,
-    "duration_ms": 1200,
-    "is_last_trial": True,
-})
 created_files = [
     name for name in os.listdir(export_dir)
     if name.startswith(f"session_{session_id[:8]}") and name.endswith(".xlsx")
@@ -167,7 +166,7 @@ created_files = [
 assert created_files, "No export file was created"
 print(f"✅ Test 7: automatic export created {created_files[-1]}")
 
-# Test 8: Excel export endpoint
+# Test 8: Excel export endpoint — verify test_level column
 status, payload = server.api_export_session(session_id)
 assert status == 200
 assert payload["status"] == "ok"
@@ -175,9 +174,9 @@ assert os.path.exists(payload["path"])
 wb = load_workbook(payload["path"])
 ws = wb["session_summary"]
 headers = [cell.value for cell in next(ws.iter_rows(min_row=1, max_row=1))]
-for col_name in ["TypeA_同音选错", "TypeB_拼音拼错", "TypeC_反复换字", "TypeD_整词重打", "TypeE_光标跳跃修正"]:
+for col_name in ["test_level", "TypeA_同音选错", "TypeB_拼音拼错", "TypeC_反复换字", "TypeD_整词重打", "TypeE_光标跳跃修正"]:
     assert col_name in headers, f"Missing column {col_name}"
-print(f"✅ Test 8: export_session saved {payload['path']} with TypeA-E columns")
+print(f"✅ Test 8: export_session saved {payload['path']} with test_level + TypeA-E columns")
 
 # Test 9: Error handling
 status, result = server.api_submit_trial({})

@@ -231,6 +231,29 @@ window.CHLL = window.CHLL || {};
     contextEl.appendChild(scenarioDiv);
     contextEl.style.display = '';
 
+    // Show sequential pictures (看图写话：3 张有顺序的图片)
+    const images = data.images || [];
+    if (images.length) {
+      const strip = document.createElement('div');
+      strip.className = 'essay-images';
+      images.forEach((src, i) => {
+        const fig = document.createElement('figure');
+        fig.className = 'essay-figure';
+        const img = document.createElement('img');
+        img.className = 'essay-img';
+        img.src = src;
+        img.alt = String(i + 1);
+        img.loading = 'lazy';
+        const cap = document.createElement('figcaption');
+        cap.className = 'essay-step';
+        cap.textContent = i18n.t('essay_step_prefix') + (i + 1) + i18n.t('essay_step_suffix');
+        fig.appendChild(img);
+        fig.appendChild(cap);
+        strip.appendChild(fig);
+      });
+      contextEl.appendChild(strip);
+    }
+
     // Show hints
     const hintsEl = document.createElement('div');
     hintsEl.className = 'essay-hints';

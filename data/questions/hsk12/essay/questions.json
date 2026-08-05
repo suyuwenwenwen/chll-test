@@ -1,0 +1,37 @@
+[
+  {
+    "id": "es_hsk12_001",
+    "question_type": "essay",
+    "target_word": "",
+    "images": [
+      "img/essay/essay1_arrive.jpg",
+      "img/essay/essay2_order.jpg",
+      "img/essay/essay3_dine.jpg"
+    ],
+    "scenario_i18n": {
+      "zh": "你的好朋友第一次来中国，你们一起去了一家「老北京风味餐馆」。\n\n请按照图片顺序（1 进店 → 2 点菜 → 3 享用），用中文写下这次吃饭的故事。\n\n写得越多越好，我们很想知道你的想法！",
+      "en": "Your good friend is visiting China for the first time, and you take them to an old Beijing-style restaurant.\n\nLook at the three pictures in order (1 arrive → 2 order → 3 enjoy) and write the story of this meal in Chinese.\n\nThe more you write, the better — we would love to hear your story!",
+      "vi": "Người bạn thân của bạn lần đầu đến Trung Quốc, hai người cùng đến một nhà hàng phong cách Bắc Kinh cổ.\n\nHãy nhìn ba bức tranh theo thứ tự (1 vào quán → 2 gọi món → 3 thưởng thức) và viết câu chuyện bữa ăn này bằng tiếng Trung.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết câu chuyện của bạn!",
+      "ja": "親友が初めて中国に来ました。あなたはその友達を「老北京風味レストラン」に連れて行きます。\n\n3枚の絵の順番（1 入店 → 2 注文 → 3 食事）に沿って、中国語でこの食事の物語を書いてください。\n\nたくさん書けば書くほど嬉しいです。",
+      "ko": "당신의 좋은 친구가 처음으로 중국에 왔습니다. 두 사람은 함께 '올드베이징(老北京) 풍미 식당'에 갑니다.\n\n세 장의 그림 순서(1 입장 → 2 주문 → 3 식사)를 보고 중국어로 이번 식사 이야기를 써 보세요.\n\n많이 쓸수록 좋습니다. 당신의 이야기를 듣고 싶어요!"
+    },
+    "prompt_i18n": {
+      "zh": "请根据三张图片，用中文写一写这个故事（写得越多越好！）",
+      "en": "Look at the three pictures and write the story in Chinese (write as much as you can!)",
+      "vi": "Hãy nhìn ba bức tranh và viết câu chuyện bằng tiếng Trung (viết càng nhiều càng tốt!)",
+      "ja": "3枚の絵を見て、中国語で物語を書いてください（たくさん書いてください！）",
+      "ko": "세 장의 그림을 보고 중국어로 이야기를 써 보세요 (많이 쓸수록 좋아요!)"
+    },
+    "hints_i18n": {
+      "zh": "提示词：餐馆、菜单、点菜、北京烤鸭、小笼包、麻婆豆腐、好吃、味道、朋友、下次",
+      "en": "Hint words: restaurant, menu, order, Beijing roast duck, xiaolongbao, mapo tofu, delicious, taste, friend, next time",
+      "vi": "Từ gợi ý: nhà hàng, thực đơn, gọi món, vịt quay Bắc Kinh, sủi cảo, đậu phụ Mapo, ngon, vị, bạn bè, lần sau",
+      "ja": "ヒント：レストラン、メニュー、注文、北京ダック、小籠包、麻婆豆腐、おいしい、味、友達、次回",
+      "ko": "힌트: 식당, 메뉴, 주문, 베이징 덕, 샤오룽바오, 마파두부, 맛있다, 맛, 친구, 다음에"
+    },
+    "min_chars": 0,
+    "max_chars": 500,
+    "time_limit_seconds": 600,
+    "chat_style": true
+  }
+]

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "sg_hsk12_001",
+    "stimulus_context": "妈妈去超市____东西。",
+    "target_word": "买",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "买",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "卖",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "实",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "头",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      }
+    ]
+  },
+  {
+    "id": "sg_hsk12_002",
+    "stimulus_context": "今____是星期五。",
+    "target_word": "天",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "天",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "大",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "太",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "人",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      }
+    ]
+  },
+  {
+    "id": "sg_hsk12_003",
+    "stimulus_context": "现在是上____，我们十点上课。",
+    "target_word": "午",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "午",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "牛",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "千",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "十",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      }
+    ]
+  }
+]

@@ -7,7 +7,7 @@ window.CHLL = window.CHLL || {};
 (function (NS) {
   'use strict';
 
-  const SCREENS = ['scr-lang', 'scr-welcome', 'scr-quiz', 'scr-report'];
+  const SCREENS = ['scr-lang', 'scr-welcome', 'scr-level', 'scr-quiz', 'scr-report'];
   let currentScreen = null;
 
   NS.ScreenManager = {

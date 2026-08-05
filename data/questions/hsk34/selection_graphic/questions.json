@@ -1,0 +1,104 @@
+[
+  {
+    "id": "sg_hsk34_001",
+    "stimulus_context": "他____经吃过饭了。",
+    "target_word": "已",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "已",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "己",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "巴",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "也",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      }
+    ]
+  },
+  {
+    "id": "sg_hsk34_002",
+    "stimulus_context": "今天是周____，不用上班。",
+    "target_word": "末",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "末",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "未",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "来",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "东",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      }
+    ]
+  },
+  {
+    "id": "sg_hsk34_003",
+    "stimulus_context": "他每天早上____查身体，很注意健康。",
+    "target_word": "检",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "检",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "脸",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "险",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "验",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      }
+    ]
+  }
+]

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "sr_hsk34_001",
+    "stimulus_context": "哪个字跟「水」有关？",
+    "target_word": "河",
+    "prompt_i18n": {
+      "zh": "请选择正确的字：",
+      "en": "Choose the correct character:",
+      "vi": "Chọn chữ đúng:",
+      "ja": "正しい漢字を選んでください：",
+      "ko": "올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "河",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "何",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      },
+      {
+        "char": "阿",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      },
+      {
+        "char": "啊",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      }
+    ]
+  },
+  {
+    "id": "sr_hsk34_002",
+    "stimulus_context": "哪个字跟「手」有关？",
+    "target_word": "搬",
+    "prompt_i18n": {
+      "zh": "请选择正确的字：",
+      "en": "Choose the correct character:",
+      "vi": "Chọn chữ đúng:",
+      "ja": "正しい漢字を選んでください：",
+      "ko": "올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "搬",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "班",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "板",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      },
+      {
+        "char": "般",
+        "is_target": false,
+        "distractor_type": "graphic_similar"
+      }
+    ]
+  },
+  {
+    "id": "sr_hsk34_003",
+    "stimulus_context": "哪个字表示「干净、明白」的意思？",
+    "target_word": "清",
+    "prompt_i18n": {
+      "zh": "请选择正确的字：",
+      "en": "Choose the correct character:",
+      "vi": "Chọn chữ đúng:",
+      "ja": "正しい漢字を選んでください：",
+      "ko": "올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "清",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "请",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      },
+      {
+        "char": "情",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      },
+      {
+        "char": "晴",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      }
+    ]
+  }
+]

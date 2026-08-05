@@ -42,16 +42,32 @@ SMTP_PASS = os.environ.get("SMTP_PASS", "")
 MAIL_TO = os.environ.get("MAIL_TO", "")                # 研究者收件邮箱
 MAIL_FROM = os.environ.get("MAIL_FROM", SMTP_USER)
 
-# ── Question type directories (in presentation order) ──────
-# 作文题 (essay) 暂不启用：出题方式尚未定稿。启用时把下面一行加回即可：
-#     ("essay",                "T6 小作文"),
-QUESTION_TYPES = [
-    ("selection_radical",    "T1 形旁辨析"),
-    ("pinyin_input",         "T2 拼音输入"),
-    ("selection_phonetic",   "T3 模糊音判断"),
-    ("selection_context",    "T4 语境选词"),
-    ("selection_graphic",    "T5 形近字辨识"),
-]
+# ── Question sets (by HSK level, in presentation order) ──
+# 两套题库：hsk12（学习中文6个月~1年）、hsk34（学习中文1.5~2年）。
+# 作文题 (essay) 已启用：看图写话，两级别共用同一话题（见 data/questions/<level>/essay/）。
+QUESTION_SETS = {
+    "hsk12": [
+        ("selection_radical",    "T1 形旁辨析"),
+        ("pinyin_input",         "T2 拼音输入"),
+        ("selection_phonetic",   "T3 模糊音判断"),
+        ("selection_context",    "T4 语境选词"),
+        ("selection_graphic",    "T5 形近字辨识"),
+        ("essay",                "T6 看图写话"),
+    ],
+    "hsk34": [
+        ("selection_radical",    "T1 形旁辨析"),
+        ("pinyin_input",         "T2 拼音输入"),
+        ("selection_phonetic",   "T3 模糊音判断"),
+        ("selection_context",    "T4 语境选词"),
+        ("selection_graphic",    "T5 形近字辨识"),
+        ("essay",                "T6 看图写话"),
+    ],
+}
+
+LEVEL_LABELS = {
+    "hsk12": "HSK1-2 级（学习中文6个月~1年）",
+    "hsk34": "HSK3-4 级（学习中文1.5~2年）",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -69,6 +85,21 @@ def init_db():
     schema = os.path.join(ROOT, "schema.sql")
     with open(schema, "r", encoding="utf-8") as f:
         sqlite3.connect(DB_PATH).executescript(f.read())
+
+
+def migrate_schema():
+    """为旧数据库补齐新增列（幂等）。老数据保留，不清除。"""
+    db = get_db()
+    cols_q = {r["name"] for r in db.execute("PRAGMA table_info(questions)").fetchall()}
+    cols_e = {r["name"] for r in db.execute("PRAGMA table_info(experiment_data)").fetchall()}
+    if "level" not in cols_q:
+        db.execute("ALTER TABLE questions ADD COLUMN level TEXT NOT NULL DEFAULT 'legacy'")
+        print("[db] Added questions.level column")
+    if "test_level" not in cols_e:
+        db.execute("ALTER TABLE experiment_data ADD COLUMN test_level TEXT NOT NULL DEFAULT ''")
+        print("[db] Added experiment_data.test_level column")
+    db.commit()
+    db.close()
 
 
 # ---------------------------------------------------------------------------
@@ -100,38 +131,38 @@ def prepare_question_for_runtime(question):
 
 
 def load_questions_from_disk():
-    """Load all questions from data/questions/<type>/questions.json files."""
+    """Load all questions from data/questions/<level>/<type>/questions.json files."""
     questions = []
-    order_base = 0
+    for level, type_list in QUESTION_SETS.items():
+        order_base = 0
+        for qtype, _label in type_list:
+            qfile = os.path.join(QUESTIONS_DIR, level, qtype, "questions.json")
+            if not os.path.isfile(qfile):
+                print(f"[warn] Missing question file: {qfile}")
+                continue
 
-    for qtype, _label in QUESTION_TYPES:
-        qfile = os.path.join(QUESTIONS_DIR, qtype, "questions.json")
-        if not os.path.isfile(qfile):
-            print(f"[warn] Missing question file: {qfile}")
-            continue
+            with open(qfile, "r", encoding="utf-8") as f:
+                items = json.load(f)
 
-        with open(qfile, "r", encoding="utf-8") as f:
-            items = json.load(f)
+            for i, item in enumerate(items):
+                item = dict(item)
+                item["question_type"] = qtype
+                item["level"] = level
+                item["order_idx"] = order_base + i
+                item = prepare_question_for_runtime(item)
+                questions.append(item)
 
-        for i, item in enumerate(items):
-            item = dict(item)
-            item["question_type"] = qtype
-            item["order_idx"] = order_base + i
-            item = prepare_question_for_runtime(item)
-            questions.append(item)
-
-        order_base += len(items)
-        print(f"[db] Loaded {len(items)} {_label} questions from {qtype}/")
+            order_base += len(items)
+            print(f"[db] Loaded {len(items)} {_label} questions from {level}/{qtype}/")
 
     return questions
 
 
 def sync_questions_to_db():
-    """首次运行或题库为空时，把磁盘题目写入数据库。
+    """首次运行或某个级别的题库为空时，把磁盘题目写入数据库。
 
-    注意：绝不清空已收集的 experiment_data —— 服务器每次重启/重部署都会调用本函数，
-    若沿用"先清空再重插"的逻辑，会在每次重启时把所有被试数据删掉。
-    固定题库：只在题库为空时写入一次；日后要换题库，请手动清空 data.db。
+    注意：绝不清空已收集的 experiment_data —— 服务器每次重启/重部署都会调用本函数。
+    旧题库（level='legacy'）保留不动；新级别题库只在缺失时插入一次。
     """
     db = get_db()
     questions = load_questions_from_disk()
@@ -141,19 +172,28 @@ def sync_questions_to_db():
         db.close()
         return
 
-    existing = db.execute("SELECT COUNT(*) AS c FROM questions").fetchone()["c"]
-    if existing > 0:
-        print(f"[db] Questions already present ({existing}), skip sync (preserve experiment data)")
+    existing_levels = {
+        r["level"] for r in db.execute("SELECT DISTINCT level FROM questions").fetchall()
+    }
+    new_levels = {q["level"] for q in questions}
+    missing = new_levels - existing_levels
+
+    if not missing:
+        print(f"[db] Questions already present for {sorted(new_levels)}, skip sync (preserve experiment data)")
         db.close()
         return
 
+    inserted = 0
     for q in questions:
+        if q["level"] not in missing:
+            continue
+
         # Extract type-specific data
         data_json = {}
         data_keys = [
             "options", "show_pinyin", "stimulus_pinyin", "phonetic_trap",
             "scenario_i18n", "hints_i18n", "min_chars", "max_chars",
-            "time_limit_seconds", "chat_style",
+            "time_limit_seconds", "chat_style", "images",
         ]
         for key in data_keys:
             if key in q:
@@ -162,8 +202,8 @@ def sync_questions_to_db():
         db.execute(
             """INSERT INTO questions
                (question_type, target_word, stimulus_context,
-                prompt_i18n, data_json, order_idx)
-               VALUES (?, ?, ?, ?, ?, ?)""",
+                prompt_i18n, data_json, order_idx, level)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
             (
                 q["question_type"],
                 q.get("target_word", ""),
@@ -171,28 +211,34 @@ def sync_questions_to_db():
                 json.dumps(q.get("prompt_i18n", {}), ensure_ascii=False),
                 json.dumps(data_json, ensure_ascii=False),
                 q.get("order_idx", 0),
+                q["level"],
             ),
         )
+        inserted += 1
 
     db.commit()
     db.close()
-    print(f"[db] Synced {len(questions)} questions to database")
+    print(f"[db] Synced {inserted} new questions to database (levels: {sorted(missing)})")
 
 
 # ---------------------------------------------------------------------------
 # API handlers
 # ---------------------------------------------------------------------------
 
-def api_get_tasks(_body=None):
-    """Return all questions in the fixed predefined order."""
-    db = get_db()
+def api_get_tasks(body=None):
+    """Return questions for a given HSK level, in the fixed predefined order."""
+    body = body or {}
+    level = body.get("level", "")
+    if level not in QUESTION_SETS:
+        return 400, {"error": "missing or invalid level", "levels": list(QUESTION_SETS.keys())}
 
+    db = get_db()
     all_rows = db.execute(
         "SELECT id, question_type, target_word, stimulus_context, "
-        "prompt_i18n, data_json, order_idx "
-        "FROM questions ORDER BY order_idx"
+        "prompt_i18n, data_json, order_idx, level "
+        "FROM questions WHERE level = ? ORDER BY order_idx",
+        (level,),
     ).fetchall()
-
     db.close()
 
     type_groups = {}
@@ -203,7 +249,7 @@ def api_get_tasks(_body=None):
         type_groups[qtype].append(r)
 
     tasks = []
-    for qtype, _label in QUESTION_TYPES:
+    for qtype, _label in QUESTION_SETS[level]:
         for r in type_groups.get(qtype, []):
             tasks.append({
                 "id": r["id"],
@@ -212,9 +258,10 @@ def api_get_tasks(_body=None):
                 "stimulus_context": r["stimulus_context"],
                 "prompt_i18n": json.loads(r["prompt_i18n"]),
                 "data_json": json.loads(r["data_json"]),
+                "level": r["level"],
             })
 
-    return 200, {"tasks": tasks, "total": len(tasks)}
+    return 200, {"tasks": tasks, "total": len(tasks), "level": level}
 
 
 def api_submit_trial(body):
@@ -225,6 +272,7 @@ def api_submit_trial(body):
     question_id = body.get("question_id")
     user_language = body.get("user_language", "zh")
     participant_name = body.get("participant_name", "")
+    test_level = body.get("test_level", "")
     action_log = body.get("action_log", [])
     is_correct = body.get("is_correct", -1)
     duration_ms = body.get("duration_ms", 0)
@@ -240,14 +288,15 @@ def api_submit_trial(body):
     db = get_db()
     db.execute(
         """INSERT INTO experiment_data
-           (session_id, question_id, user_language, participant_name,
+           (session_id, question_id, user_language, participant_name, test_level,
             action_log, is_correct, duration_ms, submitted_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             session_id,
             question_id,
             user_language,
             participant_name,
+            test_level,
             json.dumps(action_log, ensure_ascii=False),
             is_correct,
             duration_ms,
@@ -274,7 +323,7 @@ def build_session_workbook(session_id):
     rows = db.execute(
         """
         SELECT ed.id, ed.session_id, ed.question_id, ed.user_language,
-               ed.participant_name, ed.action_log, ed.is_correct,
+               ed.participant_name, ed.test_level, ed.action_log, ed.is_correct,
                ed.duration_ms, ed.submitted_at,
                q.question_type, q.target_word, q.stimulus_context
         FROM experiment_data ed
@@ -296,6 +345,7 @@ def build_session_workbook(session_id):
         "session_id",
         "participant_name",
         "user_language",
+        "test_level",
         "trial_index",
         "question_id",
         "question_type",
@@ -357,6 +407,7 @@ def build_session_workbook(session_id):
             row["session_id"],
             row["participant_name"],
             row["user_language"],
+            row["test_level"],
             idx,
             row["question_id"],
             row["question_type"],
@@ -646,7 +697,8 @@ if __name__ == "__main__":
         init_db()
         print(f"[db] Initialised {DB_PATH}")
 
-    # Always sync questions from disk
+    # 旧库补充新列（幂等），再同步题库
+    migrate_schema()
     sync_questions_to_db()
 
     print(f"[srv] http://0.0.0.0:{PORT}")

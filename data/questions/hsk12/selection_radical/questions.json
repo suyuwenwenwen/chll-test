@@ -1,0 +1,104 @@
+[
+  {
+    "id": "sr_hsk12_001",
+    "stimulus_context": "哪个字跟「说话、请求」有关？",
+    "target_word": "请",
+    "prompt_i18n": {
+      "zh": "请选择正确的字：",
+      "en": "Choose the correct character:",
+      "vi": "Chọn chữ đúng:",
+      "ja": "正しい漢字を選んでください：",
+      "ko": "올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "请",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "情",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      },
+      {
+        "char": "晴",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      },
+      {
+        "char": "睛",
+        "is_target": false,
+        "distractor_type": "same_phonetic"
+      }
+    ]
+  },
+  {
+    "id": "sr_hsk12_002",
+    "stimulus_context": "哪个字跟「水」有关？",
+    "target_word": "洗",
+    "prompt_i18n": {
+      "zh": "请选择正确的字：",
+      "en": "Choose the correct character:",
+      "vi": "Chọn chữ đúng:",
+      "ja": "正しい漢字を選んでください：",
+      "ko": "올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "洗",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "说",
+        "is_target": false,
+        "distractor_type": "different_radical"
+      },
+      {
+        "char": "听",
+        "is_target": false,
+        "distractor_type": "different_radical"
+      },
+      {
+        "char": "唱",
+        "is_target": false,
+        "distractor_type": "different_radical"
+      }
+    ]
+  },
+  {
+    "id": "sr_hsk12_003",
+    "stimulus_context": "哪个字表示「用手做的动作」？",
+    "target_word": "打",
+    "prompt_i18n": {
+      "zh": "请选择正确的字：",
+      "en": "Choose the correct character:",
+      "vi": "Chọn chữ đúng:",
+      "ja": "正しい漢字を選んでください：",
+      "ko": "올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "打",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "妈",
+        "is_target": false,
+        "distractor_type": "different_radical"
+      },
+      {
+        "char": "晚",
+        "is_target": false,
+        "distractor_type": "different_radical"
+      },
+      {
+        "char": "快",
+        "is_target": false,
+        "distractor_type": "different_radical"
+      }
+    ]
+  }
+]

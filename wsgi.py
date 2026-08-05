@@ -31,9 +31,10 @@ os.environ.setdefault("MAIL_TO", "你的收件邮箱@qq.com")
 
 import server
 
-# 首次运行建表；题库为空时写入固定题目（不会清空已收集数据）
+# 首次运行建表；旧库补列；题库缺失级别时写入固定题目（不会清空已收集数据）
 if not os.path.exists(server.DB_PATH):
     server.init_db()
+server.migrate_schema()
 server.sync_questions_to_db()
 
 

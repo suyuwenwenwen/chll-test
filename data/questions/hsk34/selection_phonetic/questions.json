@@ -1,0 +1,104 @@
+[
+  {
+    "id": "sp_hsk34_001",
+    "stimulus_context": "健康",
+    "target_word": "jiànkāng",
+    "prompt_i18n": {
+      "zh": "请选择正确的拼音：",
+      "en": "Choose the correct pinyin:",
+      "vi": "Chọn phiên âm đúng:",
+      "ja": "正しいピンインを選んでください：",
+      "ko": "올바른 병음을 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "jiànkāng",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "jiāngkāng",
+        "is_target": false,
+        "distractor_type": "nasal_confusion"
+      },
+      {
+        "char": "xiànkāng",
+        "is_target": false,
+        "distractor_type": "initial_confusion"
+      },
+      {
+        "char": "jiànkang",
+        "is_target": false,
+        "distractor_type": "tone_confusion"
+      }
+    ]
+  },
+  {
+    "id": "sp_hsk34_002",
+    "stimulus_context": "旅行",
+    "target_word": "lǚxíng",
+    "prompt_i18n": {
+      "zh": "请选择正确的拼音：",
+      "en": "Choose the correct pinyin:",
+      "vi": "Chọn phiên âm đúng:",
+      "ja": "正しいピンインを選んでください：",
+      "ko": "올바른 병음을 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "lǚxíng",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "nǚxíng",
+        "is_target": false,
+        "distractor_type": "ln_confusion"
+      },
+      {
+        "char": "lǚxīn",
+        "is_target": false,
+        "distractor_type": "nasal_confusion"
+      },
+      {
+        "char": "lǚxín",
+        "is_target": false,
+        "distractor_type": "tone_confusion"
+      }
+    ]
+  },
+  {
+    "id": "sp_hsk34_003",
+    "stimulus_context": "清楚",
+    "target_word": "qīngchu",
+    "prompt_i18n": {
+      "zh": "请选择正确的拼音：",
+      "en": "Choose the correct pinyin:",
+      "vi": "Chọn phiên âm đúng:",
+      "ja": "正しいピンインを選んでください：",
+      "ko": "올바른 병음을 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "qīngchu",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "qīngchǔ",
+        "is_target": false,
+        "distractor_type": "tone_confusion"
+      },
+      {
+        "char": "qíngchu",
+        "is_target": false,
+        "distractor_type": "tone_confusion"
+      },
+      {
+        "char": "qīnchu",
+        "is_target": false,
+        "distractor_type": "nasal_confusion"
+      }
+    ]
+  }
+]

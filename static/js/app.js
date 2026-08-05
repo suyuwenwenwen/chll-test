@@ -18,6 +18,7 @@ window.CHLL = window.CHLL || {};
     sessionId: null,
     participantName: '',
     language: 'zh',
+    level: '',            // hsk12 / hsk34（被试在级别选择页选择）
     tasks: [],
     currentIdx: 0,
     results: [], // { questionId, actionLog, isCorrect, durationMs }
@@ -56,12 +57,7 @@ window.CHLL = window.CHLL || {};
   // ── Initialize ──────────────────────────────────────────
   async function init() {
     try {
-      // Load tasks
-      const resp = await NS.apiGet('/api/get_tasks');
-      state.tasks = resp.tasks;
-      console.log(`[app] Loaded ${state.tasks.length} tasks`);
-
-      // Init session
+      // 只初始化会话；题目在选完级别后再拉取（惰性），避免一次拉两套
       const sessResp = await NS.apiGet('/api/session/init');
       state.sessionId = sessResp.session_id;
       console.log('[app] Session:', state.sessionId);
@@ -142,14 +138,34 @@ window.CHLL = window.CHLL || {};
       $('btn-start').disabled = name.length === 0;
     });
 
-    // Start button
+    // Start button → 进入级别选择页
     $('btn-start').addEventListener('click', () => {
       const name = $('inp-name').value.trim();
       if (!name) return;
       state.participantName = name;
-      startQuiz();
+      screen.show('scr-level');
+      i18n.apply();
     });
 
+    // Level selection → 拉取对应题库并开测
+    $('level-a').addEventListener('click', () => loadTasksForLevel('hsk12'));
+    $('level-b').addEventListener('click', () => loadTasksForLevel('hsk34'));
+  }
+
+  // ── Level Selection → Load tasks ─────────────────────────
+  async function loadTasksForLevel(level) {
+    $('loading').style.display = '';
+    try {
+      const resp = await NS.apiGet('/api/get_tasks?level=' + encodeURIComponent(level));
+      state.tasks = resp.tasks;
+      state.level = resp.level || level;
+      console.log(`[app] Loaded ${state.tasks.length} tasks for ${state.level}`);
+      startQuiz();
+    } catch (err) {
+      console.error('[app] load tasks error:', err);
+    } finally {
+      $('loading').style.display = 'none';
+    }
   }
 
   // ── Quiz Flow ───────────────────────────────────────────
@@ -231,6 +247,7 @@ window.CHLL = window.CHLL || {};
       question_id: q.id,
       participant_name: state.participantName,
       user_language: state.language,
+      test_level: state.level,
       action_log: actionLog,
       is_correct: isCorrect,
       duration_ms: durationMs,

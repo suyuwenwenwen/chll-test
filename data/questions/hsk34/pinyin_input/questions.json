@@ -1,0 +1,55 @@
+[
+  {
+    "id": "pi_hsk34_001",
+    "target_word": "健康",
+    "show_pinyin": true,
+    "stimulus_pinyin": "jiàn kāng",
+    "stimulus_context": "多运动，身体才会____。",
+    "prompt_i18n": {
+      "zh": "请根据拼音输入正确的汉字：",
+      "en": "Type the correct characters for the pinyin:",
+      "vi": "Vui lòng nhập chữ Hán đúng theo phiên âm:",
+      "ja": "ピンインに従って正しい漢字を入力してください：",
+      "ko": "병음에 따라 올바른 한자를 입력하세요："
+    },
+    "phonetic_trap": {
+      "enabled": false
+    }
+  },
+  {
+    "id": "pi_hsk34_002",
+    "target_word": "旅行",
+    "show_pinyin": true,
+    "stimulus_pinyin": "lǚ xíng",
+    "stimulus_context": "暑假我想和朋友一起去北京____。",
+    "prompt_i18n": {
+      "zh": "请根据拼音输入正确的汉字：",
+      "en": "Type the correct characters for the pinyin:",
+      "vi": "Vui lòng nhập chữ Hán đúng theo phiên âm:",
+      "ja": "ピンインに従って正しい漢字を入力してください：",
+      "ko": "병음에 따라 올바른 한자를 입력하세요："
+    },
+    "phonetic_trap": {
+      "enabled": false
+    }
+  },
+  {
+    "id": "pi_hsk34_003",
+    "target_word": "终于",
+    "show_pinyin": false,
+    "stimulus_pinyin": "",
+    "stimulus_context": "等了一个小时，公交车____来了。",
+    "prompt_i18n": {
+      "zh": "请根据语境输入对应的汉字（提示：zhōng yú）：",
+      "en": "Type the characters based on context (hint: zhōng yú):",
+      "vi": "Nhập chữ Hán theo ngữ cảnh (gợi ý: zhōng yú):",
+      "ja": "文脈に基づいて漢字を入力してください（ヒント：zhōng yú）：",
+      "ko": "문맥에 따라 한자를 입력하세요 (힌트: zhōng yú):"
+    },
+    "phonetic_trap": {
+      "enabled": true,
+      "target_type": "retroflex",
+      "description": "测试平翘舌音：zhōng 还是 zōng"
+    }
+  }
+]

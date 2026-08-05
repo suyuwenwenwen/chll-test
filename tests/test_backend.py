@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Test script — run parts from server.py via subprocess."""
+"""Test script — run parts from server.py via subprocess (HTTP level)."""
 
 import json
 import os
 import sqlite3
 import subprocess
 import sys
+import time
+import urllib.request
+import urllib.error
 
 # Ensure emoji/UTF-8 output works on Windows consoles (GBK default)
 if hasattr(sys.stdout, "reconfigure"):
@@ -33,7 +36,6 @@ proc = subprocess.Popen(
     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     text=True, cwd=ROOT
 )
-import time
 time.sleep(2)
 
 # Read initial output (works on both POSIX and Windows)
@@ -43,36 +45,48 @@ try:
 except Exception as e:
     print(f"  (could not read server output: {e})")
 
-# Test 2: curl API endpoints
-import urllib.request
-import urllib.error
-
 base = "http://localhost:5000"
 
-print("\n[Test 2] GET /api/get_tasks...")
+
+def fetch_json(url):
+    resp = urllib.request.urlopen(url, timeout=5)
+    return json.loads(resp.read())
+
+
+print("\n[Test 2] GET /api/get_tasks?level=hsk12 / hsk34...")
 # Poll until the server is ready (it may still be syncing questions at boot)
 data = None
 for attempt in range(10):
     try:
-        resp = urllib.request.urlopen(f"{base}/api/get_tasks", timeout=5)
-        data = json.loads(resp.read())
+        data = fetch_json(f"{base}/api/get_tasks?level=hsk12")
         break
     except Exception:
         time.sleep(1)
 if data is not None:
-    print(f"  ✅ Got {data['total']} tasks")
+    print(f"  ✅ hsk12: {data['total']} tasks")
     for t in data["tasks"]:
         print(f"    [{t['question_type']}] {t['target_word']}")
+    assert data["total"] == 16
+    assert data["tasks"][-1]["question_type"] == "essay"
 else:
-    print("  ❌ /api/get_tasks never responded")
+    raise SystemExit("❌ /api/get_tasks?level=hsk12 never responded")
+
+data34 = fetch_json(f"{base}/api/get_tasks?level=hsk34")
+print(f"  ✅ hsk34: {data34['total']} tasks (last = {data34['tasks'][-1]['question_type']})")
+assert data34["total"] == 16
+assert data34["tasks"][-1]["question_type"] == "essay"
+
+# Missing level should 400
+try:
+    urllib.request.urlopen(f"{base}/api/get_tasks", timeout=5)
+    raise SystemExit("❌ /api/get_tasks without level should 400")
+except urllib.error.HTTPError as e:
+    assert e.code == 400
+    print("  ✅ /api/get_tasks without level returns 400")
 
 print("\n[Test 3] GET /api/session/init...")
-try:
-    resp = urllib.request.urlopen(f"{base}/api/session/init", timeout=5)
-    data = json.loads(resp.read())
-    print(f"  ✅ session_id: {data['session_id'][:8]}...")
-except Exception as e:
-    print(f"  ❌ {e}")
+data = fetch_json(f"{base}/api/session/init")
+print(f"  ✅ session_id: {data['session_id'][:8]}...")
 
 print("\n[Test 4] POST /api/submit_trial...")
 try:
@@ -81,6 +95,7 @@ try:
         "question_id": 1,
         "participant_name": "测试用户",
         "user_language": "zh",
+        "test_level": "hsk12",
         "action_log": [
             {"event": "stimulus_onset", "ts": 0},
             {"event": "preview_option", "idx": 0, "ts": 1234},
@@ -102,7 +117,8 @@ except Exception as e:
     print(f"  ❌ {e}")
 
 print("\n[Test 5] Static file serving...")
-for path in ["/", "/static/css/style.css", "/static/js/utils.js", "/static/js/app.js"]:
+for path in ["/", "/static/css/style.css", "/static/js/utils.js", "/static/js/app.js",
+             "/img/essay/essay1_arrive.jpg", "/img/essay/essay2_order.jpg", "/img/essay/essay3_dine.jpg"]:
     try:
         resp = urllib.request.urlopen(f"{base}{path}", timeout=5)
         status = resp.status
@@ -117,8 +133,11 @@ try:
     conn.row_factory = sqlite3.Row
     q_count = conn.execute("SELECT COUNT(*) as c FROM questions").fetchone()["c"]
     d_count = conn.execute("SELECT COUNT(*) as c FROM experiment_data").fetchone()["c"]
+    lv = conn.execute("SELECT DISTINCT level FROM questions").fetchall()
     conn.close()
-    print(f"  ✅ questions: {q_count}, experiment_data: {d_count}")
+    print(f"  ✅ questions: {q_count}, experiment_data: {d_count}, levels: {[r['level'] for r in lv]}")
+    assert q_count == 32
+    assert {"hsk12", "hsk34"} <= {r["level"] for r in lv}
 except Exception as e:
     print(f"  ❌ {e}")
 

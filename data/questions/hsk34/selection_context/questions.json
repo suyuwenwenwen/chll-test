@@ -1,0 +1,104 @@
+[
+  {
+    "id": "sc_hsk34_001",
+    "stimulus_context": "他____来中国三个月，已经会说很多中文了。",
+    "target_word": "才",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "才",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "就",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      },
+      {
+        "char": "在",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      },
+      {
+        "char": "再",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      }
+    ]
+  },
+  {
+    "id": "sc_hsk34_002",
+    "stimulus_context": "门____他关上了。",
+    "target_word": "被",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "被",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "把",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      },
+      {
+        "char": "比",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      },
+      {
+        "char": "让",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      }
+    ]
+  },
+  {
+    "id": "sc_hsk34_003",
+    "stimulus_context": "你想喝茶____咖啡？",
+    "target_word": "还是",
+    "prompt_i18n": {
+      "zh": "请选择正确的字填空：",
+      "en": "Choose the correct character to fill in the blank:",
+      "vi": "Chọn chữ đúng để điền vào chỗ trống:",
+      "ja": "空欄に入る正しい漢字を選んでください：",
+      "ko": "빈칸에 들어갈 올바른 한자를 선택하세요:"
+    },
+    "options": [
+      {
+        "char": "还是",
+        "is_target": true,
+        "distractor_type": null
+      },
+      {
+        "char": "或者",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      },
+      {
+        "char": "总是",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      },
+      {
+        "char": "一直",
+        "is_target": false,
+        "distractor_type": "grammar_homophone"
+      }
+    ]
+  }
+]
