@@ -421,9 +421,10 @@ window.CHLL = window.CHLL || {};
     }
     NS.Logger.detach();
 
-    // Show submitted message
+    // Show submitted message（作文不一定最后一题：还有下一题时显示中性提示）
     const promptEl = $('stim-prompt');
-    promptEl.textContent = '✓ ' + i18n.t('task_complete_desc');
+    const isLast = $('quiz-card').dataset.isLast === 'true';
+    promptEl.textContent = '✓ ' + (isLast ? i18n.t('task_complete_desc') : i18n.t('essay_submitted'));
     promptEl.style.display = '';
 
     showNextButton();

@@ -60,6 +60,7 @@ window.CHLL = window.CHLL || {};
       essay_time_left: '剩余时间',
       essay_time_up: '时间到！',
       essay_submit: '提交作文',
+      essay_submitted: '已提交，请继续下一题',
       essay_step_prefix: '第',
       essay_step_suffix: '步',
 
@@ -124,6 +125,7 @@ window.CHLL = window.CHLL || {};
       essay_time_left: 'Time Left',
       essay_time_up: "Time's up!",
       essay_submit: 'Submit Essay',
+      essay_submitted: 'Submitted. Continue to the next question',
       essay_step_prefix: 'Step ',
       essay_step_suffix: '',
 
@@ -188,6 +190,7 @@ window.CHLL = window.CHLL || {};
       essay_time_left: 'Thời Gian Còn Lại',
       essay_time_up: 'Hết giờ!',
       essay_submit: 'Nộp Bài',
+      essay_submitted: 'Đã nộp. Tiếp tục câu hỏi tiếp theo',
       essay_step_prefix: 'Bước ',
       essay_step_suffix: '',
 
@@ -252,6 +255,7 @@ window.CHLL = window.CHLL || {};
       essay_time_left: '残り時間',
       essay_time_up: '時間切れ！',
       essay_submit: '作文を提出',
+      essay_submitted: '提出しました。次の問題へ進んでください',
       essay_step_prefix: 'ステップ ',
       essay_step_suffix: '',
 
@@ -316,6 +320,7 @@ window.CHLL = window.CHLL || {};
       essay_time_left: '남은 시간',
       essay_time_up: '시간 종료!',
       essay_submit: '작문 제출',
+      essay_submitted: '제출 완료. 다음 문제로 계속하세요',
       essay_step_prefix: '단계 ',
       essay_step_suffix: '',
 

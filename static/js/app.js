@@ -193,6 +193,9 @@ window.CHLL = window.CHLL || {};
     // Render question
     engine.render(q);
 
+    // 标记是否最后一题（作文提交后的提示文案用）
+    $('quiz-card').dataset.isLast = (state.currentIdx + 1 >= state.tasks.length) ? 'true' : 'false';
+
     // Set up next-button behavior for all question types
     // (always reassign so no stale handler survives from the previous question)
     $('btn-next').onclick = async () => {
