@@ -144,10 +144,12 @@ def load_questions_from_disk():
 
 
 def sync_questions_to_db():
-    """首次运行或某个级别的题库为空时，把磁盘题目写入数据库。
+    """把磁盘题库同步到数据库（UPSERT）。
 
-    注意：绝不清空已收集的 experiment_data —— 服务器每次重启/重部署都会调用本函数。
-    旧题库（level='legacy'）保留不动；新级别题库只在缺失时插入一次。
+    按 (level, order_idx) 匹配：已存在的题目 UPDATE 内容（id 保持不变，
+    experiment_data 的 question_id 引用不破）；新题目 INSERT。
+    旧题库（level='legacy'）保留不动；绝不清空已收集的 experiment_data。
+    服务器每次重启/重部署都会调用本函数，因此改题库后 pull + Reload 即自动生效。
     """
     db = get_db()
     questions = load_questions_from_disk()
@@ -157,54 +159,73 @@ def sync_questions_to_db():
         db.close()
         return
 
-    existing_levels = {
-        r["level"] for r in db.execute("SELECT DISTINCT level FROM questions").fetchall()
+    # 已存在的 (level, order_idx) -> id（legacy 旧题不参与同步）
+    existing = {
+        (r["level"], r["order_idx"]): r["id"]
+        for r in db.execute(
+            "SELECT id, level, order_idx FROM questions WHERE level != 'legacy'"
+        ).fetchall()
     }
-    new_levels = {q["level"] for q in questions}
-    missing = new_levels - existing_levels
 
-    if not missing:
-        print(f"[db] Questions already present for {sorted(new_levels)}, skip sync (preserve experiment data)")
-        db.close()
-        return
+    data_keys = [
+        "options", "show_pinyin", "stimulus_pinyin", "phonetic_trap",
+        "stimulus_i18n",
+        "scenario_i18n", "hints_i18n", "min_chars", "max_chars",
+        "time_limit_seconds", "chat_style", "images",
+    ]
 
+    updated = 0
     inserted = 0
     for q in questions:
-        if q["level"] not in missing:
-            continue
+        key = (q["level"], q.get("order_idx", 0))
 
         # Extract type-specific data
         data_json = {}
-        data_keys = [
-            "options", "show_pinyin", "stimulus_pinyin", "phonetic_trap",
-            "stimulus_i18n",
-            "scenario_i18n", "hints_i18n", "min_chars", "max_chars",
-            "time_limit_seconds", "chat_style", "images",
-        ]
-        for key in data_keys:
-            if key in q:
-                data_json[key] = q[key]
+        for dk in data_keys:
+            if dk in q:
+                data_json[dk] = q[dk]
 
-        db.execute(
-            """INSERT INTO questions
-               (question_type, target_word, stimulus_context,
-                prompt_i18n, data_json, order_idx, level)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            (
-                q["question_type"],
-                q.get("target_word", ""),
-                q.get("stimulus_context", ""),
-                json.dumps(q.get("prompt_i18n", {}), ensure_ascii=False),
-                json.dumps(data_json, ensure_ascii=False),
-                q.get("order_idx", 0),
-                q["level"],
-            ),
-        )
-        inserted += 1
+        prompt = json.dumps(q.get("prompt_i18n", {}), ensure_ascii=False)
+        data = json.dumps(data_json, ensure_ascii=False)
+
+        if key in existing:
+            db.execute(
+                """UPDATE questions
+                   SET question_type = ?, target_word = ?, stimulus_context = ?,
+                       prompt_i18n = ?, data_json = ?, order_idx = ?
+                   WHERE id = ?""",
+                (
+                    q["question_type"],
+                    q.get("target_word", ""),
+                    q.get("stimulus_context", ""),
+                    prompt,
+                    data,
+                    q.get("order_idx", 0),
+                    existing[key],
+                ),
+            )
+            updated += 1
+        else:
+            db.execute(
+                """INSERT INTO questions
+                   (question_type, target_word, stimulus_context,
+                    prompt_i18n, data_json, order_idx, level)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    q["question_type"],
+                    q.get("target_word", ""),
+                    q.get("stimulus_context", ""),
+                    prompt,
+                    data,
+                    q.get("order_idx", 0),
+                    q["level"],
+                ),
+            )
+            inserted += 1
 
     db.commit()
     db.close()
-    print(f"[db] Synced {inserted} new questions to database (levels: {sorted(missing)})")
+    print(f"[db] Synced questions: {updated} updated, {inserted} inserted (levels: {sorted({q['level'] for q in questions})})")
 
 
 # ---------------------------------------------------------------------------
