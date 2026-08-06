@@ -404,3 +404,9 @@ python server.py
 
 **安卓数据的替代价值**：安卓 `beforeinput.data` 为**逐词汉字输入序列**（"好吃"→"，"→"我们"…），粒度比 iOS 的 value 快照更细，可重建"打了哪些词、每词几字"的打字过程；论文/分析中应注明 iOS 含完整拼音轨迹、安卓仅含汉字提交结果。
 
+### 2026-08-06 — 摒弃邮件推送与管理下载接口（移入废弃文件夹）
+- 确认不再使用邮件推送（`send_session_email`）与管理员下载接口（`api_admin_sessions`），数据直接从服务器 `exports/` 目录获取
+- 相关代码从 `server.py` 移入 `deprecated/mail_and_admin.py`（含恢复说明），`server.py` 相应移除 `smtplib`/`email.*`/`zipfile` imports、SMTP/ADMIN_TOKEN 常量、调用点与路由
+- `wsgi.py` 不再设置占位配置；`local_config.py` 简化为"无需配置"（注释保留将来启用方法）
+- 验证：API 测试全绿（34 题、17/级、导出正常，不再有邮件日志）
+
