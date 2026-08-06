@@ -34,6 +34,16 @@ window.CHLL = window.CHLL || {};
     return Math.round(performance.now() - onsetTime);
   }
 
+  // 识别设备平台：iOS/安卓在 IME 组合文本暴露上差异巨大（iOS 可读拼音，安卓只能读到汉字）
+  function detectPlatform() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    if (/Windows/i.test(ua)) return 'windows';
+    if (/Macintosh|Mac OS/i.test(ua)) return 'mac';
+    return 'unknown';
+  }
+
   function isComposing() {
     // Check composition state from the active textarea
     const ta = document.querySelector('.typing-area');
@@ -53,6 +63,7 @@ window.CHLL = window.CHLL || {};
     log.push({
       event: 'keydown',
       key: e.key,
+      code: e.code,          // iOS 虚拟键盘可给出 KeyX 等；安卓触摸键盘通常为 Unidentified
       composing: isComposing(),
       caretPos: getCaretPos(ta),
       ts: ts(),
@@ -128,7 +139,8 @@ window.CHLL = window.CHLL || {};
     log.push({
       event: 'beforeinput',
       inputType: e.inputType,
-      data: e.data,
+      data: e.data,          // iOS: 组合期=拼音；安卓: 直接提交的汉字片段（逐词输入轨迹）
+      composing: e.isComposing,
       value: ta.value,
       caretPos: getCaretPos(ta),
       ts: ts(),
@@ -402,6 +414,7 @@ window.CHLL = window.CHLL || {};
         event: 'stimulus_onset',
         ts: 0,
         stimulus: '',
+        platform: detectPlatform(),  // 每份数据自带设备平台，分析时区分 iOS/安卓
       });
       return onsetTime;
     },

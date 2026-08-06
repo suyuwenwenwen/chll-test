@@ -389,3 +389,18 @@ python server.py
 - 三套测试全绿：`test_migration`（legacy 14 + hsk12 17 + hsk34 17）、`test_api`（每级 17、2 作文、`stimulus_i18n` 断言）、`test_backend`（17/17、DB 34 题）
 - 浏览器端到端通过（英文界面：选择题/拼音题/作文题翻译行正确显示，16 看图写话 + 17 故乡作文在末尾）
 
+### 2026-08-06 — 移动端 IME 日志平台差异分析与字段增强
+**背景**：手机端测试发现 iOS 能记录拼音→汉字轨迹（`pengy→朋友`），安卓（小米/三星）只能记录汉字。
+
+**根因（已用真实导出数据证实，平台硬限制，非代码 bug）**
+- iOS Safari/WebKit：IME 组合拼音直接写入 `textarea.value`，`keydown.key` 为真实字母（`x`/`i`/`e`），`compositionupdate.data`/`beforeinput.data` 均为拼音（`xie`）
+- Android Chrome：拼音只在系统候选栏，**不写入 DOM**——`keydown.key`=`Unidentified`、`compositionupdate.data` 为空、`beforeinput.inputType`=`insertText` 且 `data` 直接是**汉字片段**（"好吃"、"，"）
+- 结论：网页无法读取安卓系统输入法的拼音（无公开 API），无法通过前端代码在安卓上还原拼音轨迹
+
+**字段增强（logger.js）**
+- `stimulus_onset` 新增 `platform`（ios/android/windows/mac/unknown），每份数据自带设备标识，便于按平台分组分析
+- `keydown` 新增 `code`（iOS 给出 `KeyX` 等物理键码；安卓触摸键盘为 `Unidentified`，用于佐证平台差异）
+- `beforeinput` 新增 `composing`（`e.isComposing`，区分组合期/提交期）
+
+**安卓数据的替代价值**：安卓 `beforeinput.data` 为**逐词汉字输入序列**（"好吃"→"，"→"我们"…），粒度比 iOS 的 value 快照更细，可重建"打了哪些词、每词几字"的打字过程；论文/分析中应注明 iOS 含完整拼音轨迹、安卓仅含汉字提交结果。
+

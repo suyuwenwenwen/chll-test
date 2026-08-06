@@ -9,6 +9,7 @@ data.db-journal
 data.db-wal
 data.db-shm
 exports/
+exports_test/
 
 # 部署配置（只在服务器上存在，pull 永不冲突；本地开发用 example 参考）
 local_config.py
