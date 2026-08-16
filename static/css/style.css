@@ -831,6 +831,72 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   padding: 0 4px;
 }
 
+/* 作文选题池（被试自选话题） */
+.essay-topic-header {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--red);
+  margin: 6px 0 4px;
+}
+
+.essay-topic-sub {
+  font-size: 14px;
+  color: #8c857a;
+  margin-bottom: 10px;
+}
+
+.essay-topics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+@media (max-width: 500px) {
+  .essay-topics { grid-template-columns: 1fr; }
+}
+
+.essay-topic-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  text-align: left;
+  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+}
+
+.essay-topic-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.essay-topic-card:active {
+  transform: translateY(0);
+}
+
+.essay-topic-emoji {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.essay-topic-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #4a4438;
+}
+
+.essay-topic-empty {
+  color: #8c857a;
+  font-size: 14px;
+  padding: 10px 4px;
+}
+
 /* ── Fixation Overlay ──────────────────────────────────── */
 .fixation-overlay {
   position: fixed;

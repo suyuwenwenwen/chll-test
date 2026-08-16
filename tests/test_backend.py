@@ -118,7 +118,7 @@ except Exception as e:
 
 print("\n[Test 5] Static file serving...")
 for path in ["/", "/static/css/style.css", "/static/js/utils.js", "/static/js/app.js",
-             "/img/essay/essay1_arrive.jpg", "/img/essay/essay2_order.jpg", "/img/essay/essay3_dine.jpg"]:
+             "/static/js/question-engine.js", "/static/js/logger.js", "/static/js/i18n.js"]:
     try:
         resp = urllib.request.urlopen(f"{base}{path}", timeout=5)
         status = resp.status

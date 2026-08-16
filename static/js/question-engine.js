@@ -234,23 +234,83 @@ window.CHLL = window.CHLL || {};
     showNextButton();
   }
 
-  // ── Build essay UI (T6) ─────────────────────────────────
+  // ── Build essay UI (T6): topic select → write ─────────
   function renderEssay(q) {
     const data = q.data_json || {};
-
-    // Show scenario (中文在上，翻译在下)
+    const topics = data.topics || [];
     const contextEl = $('stim-context');
     contextEl.innerHTML = '';
+
+    // 已选话题（第二篇作文时排除已选的）
+    let chosen = [];
+    try { chosen = JSON.parse($('quiz-card').dataset.chosen || '[]'); } catch (e) { chosen = []; }
+    const available = topics.filter((t) => !chosen.includes(t.id));
+
+    // 选题阶段：隐藏写作区与其余 UI
+    $('stim-pinyin').style.display = 'none';
+    NS.hide('choices-block');
+    NS.hide('feedback-panel');
+    NS.hide('btn-next');
+    NS.hide('typing-block');
+    NS.hide('essay-info-container');
+    NS.hide('btn-confirm-choice-typing');
+    const promptEl = $('stim-prompt');
+    promptEl.style.display = 'none';
+
+    // 标题 + 副标题
+    const header = document.createElement('div');
+    header.className = 'essay-topic-header';
+    header.textContent = i18n.t('essay_topic_title');
+    contextEl.appendChild(header);
+    const sub = document.createElement('div');
+    sub.className = 'essay-topic-sub';
+    sub.textContent = i18n.t('essay_topic_sub');
+    contextEl.appendChild(sub);
+
+    // 选题卡片
+    const grid = document.createElement('div');
+    grid.className = 'essay-topics';
+    if (available.length === 0) {
+      grid.innerHTML = '<div class="essay-topic-empty">' + i18n.t('essay_topic_empty') + '</div>';
+    }
+    available.forEach((topic) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'essay-topic-card';
+      const emoji = document.createElement('span');
+      emoji.className = 'essay-topic-emoji';
+      emoji.textContent = topic.emoji || '📝';
+      const title = document.createElement('span');
+      title.className = 'essay-topic-title';
+      title.textContent = i18n.get(topic.title_i18n || {});
+      card.appendChild(emoji);
+      card.appendChild(title);
+      card.addEventListener('click', () => {
+        startEssayWriting(q, topic, contextEl);
+      });
+      grid.appendChild(card);
+    });
+    contextEl.appendChild(grid);
+    contextEl.style.display = '';
+  }
+
+  // 进入所选话题的写作阶段
+  function startEssayWriting(q, topic, contextEl) {
+    // 记录选题事件（写入 action_log，导出可分析被试选了什么话题）
+    NS.Logger.recordEssayTopic(topic.id, i18n.get(topic.title_i18n || {}));
+
+    // 清空选题界面
+    contextEl.innerHTML = '';
+
+    // 场景（中文在上，翻译在下）
     const scenarioDiv = document.createElement('div');
     scenarioDiv.className = 'essay-scenario';
-    const scenarioZh = (data.scenario_i18n || {}).zh || i18n.get(data.scenario_i18n || {});
+    const scenarioZh = (topic.scenario_i18n || {}).zh || i18n.get(topic.scenario_i18n || {});
     scenarioDiv.textContent = scenarioZh;
     contextEl.appendChild(scenarioDiv);
-
-    // 中文场景下方的对应语言翻译（与中文同等形式，不强调）
     const lang = i18n.getLang();
     if (lang !== 'zh') {
-      const trans = (data.scenario_i18n || {})[lang] || (data.scenario_i18n || {}).en || '';
+      const trans = (topic.scenario_i18n || {})[lang] || (topic.scenario_i18n || {}).en || '';
       if (trans) {
         const transDiv = document.createElement('div');
         transDiv.className = 'stimulus-translation essay-translation';
@@ -258,49 +318,19 @@ window.CHLL = window.CHLL || {};
         contextEl.appendChild(transDiv);
       }
     }
-    contextEl.style.display = '';
 
-    // Show sequential pictures (看图写话：3 张有顺序的图片)
-    const images = data.images || [];
-    if (images.length) {
-      const strip = document.createElement('div');
-      strip.className = 'essay-images';
-      images.forEach((src, i) => {
-        const fig = document.createElement('figure');
-        fig.className = 'essay-figure';
-        const img = document.createElement('img');
-        img.className = 'essay-img';
-        img.src = src;
-        img.alt = String(i + 1);
-        img.loading = 'lazy';
-        const cap = document.createElement('figcaption');
-        cap.className = 'essay-step';
-        cap.textContent = i18n.t('essay_step_prefix') + (i + 1) + i18n.t('essay_step_suffix');
-        fig.appendChild(img);
-        fig.appendChild(cap);
-        strip.appendChild(fig);
-      });
-      contextEl.appendChild(strip);
-    }
-
-    // Show hints
+    // 提示词（含中文对应，多语言）
     const hintsEl = document.createElement('div');
     hintsEl.className = 'essay-hints';
-    hintsEl.textContent = i18n.t('essay_hint_label') + ' ' + i18n.get(data.hints_i18n || {});
+    hintsEl.textContent = i18n.t('essay_hint_label') + ' ' + i18n.get(topic.hints_i18n || {});
     contextEl.appendChild(hintsEl);
 
-    // Show prompt
+    // 引导语
     const promptEl = $('stim-prompt');
-    promptEl.textContent = i18n.get(data.prompt_i18n || {});
+    promptEl.textContent = i18n.get(topic.prompt_i18n || {});
     promptEl.style.display = '';
 
-    // Hide other UI
-    $('stim-pinyin').style.display = 'none';
-    NS.hide('choices-block');
-    NS.hide('feedback-panel');
-    NS.hide('btn-next');
-
-    // Show typing area
+    // 显示写作区
     NS.show('typing-block');
     const ta = $('typing-area');
     ta.value = '';
@@ -308,7 +338,8 @@ window.CHLL = window.CHLL || {};
     ta.style.minHeight = '160px';
     ta.focus();
 
-    // Essay info bar
+    // Essay info bar（计时上限来自题目级 time_limit_seconds）
+    const data = q.data_json || {};
     showEssayInfo(data);
     updateEssayWordCount();
 

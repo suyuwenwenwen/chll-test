@@ -255,6 +255,17 @@ window.CHLL = window.CHLL || {};
     });
   }
 
+  // ── Essay topic select (作文选题) ───────────────────────
+  // Called when the participant picks a topic to write about
+  function recordEssayTopic(topicId, title) {
+    log.push({
+      event: 'essay_topic_selected',
+      topic_id: topicId,
+      topic_title: title,
+      ts: ts(),
+    });
+  }
+
   // ── Modification detection (post-processing) ────────────
   // Analyzes the log to detect Type A/B/C/D/E modifications
   function detectModifications() {
@@ -437,6 +448,7 @@ window.CHLL = window.CHLL || {};
     recordChange: recordChangeOption,
     recordSelect: recordSelectOption,
     recordCommit: recordCommit,
+    recordEssayTopic: recordEssayTopic,
 
     /** Get current timestamp (ms from onset) */
     getTs: () => ts(),

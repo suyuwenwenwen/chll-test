@@ -23,6 +23,7 @@ window.CHLL = window.CHLL || {};
     currentIdx: 0,
     results: [], // { questionId, actionLog, isCorrect, durationMs }
     isAdvancing: false,
+    essayChosenTopics: [], // 作文选题池中已选的话题 id（两篇作文不重复）
   };
 
   // ── Offline-safe submission queue ───────────────────────
@@ -190,11 +191,12 @@ window.CHLL = window.CHLL || {};
     // Clean up previous question
     engine.cleanup();
 
+    // 在 render 之前设置题目元数据（renderEssay 内会读取 chosen 以排除已选话题）
+    $('quiz-card').dataset.isLast = (state.currentIdx + 1 >= state.tasks.length) ? 'true' : 'false';
+    $('quiz-card').dataset.chosen = JSON.stringify(state.essayChosenTopics);
+
     // Render question
     engine.render(q);
-
-    // 标记是否最后一题（作文提交后的提示文案用）
-    $('quiz-card').dataset.isLast = (state.currentIdx + 1 >= state.tasks.length) ? 'true' : 'false';
 
     // Set up next-button behavior for all question types
     // (always reassign so no stale handler survives from the previous question)
@@ -244,6 +246,14 @@ window.CHLL = window.CHLL || {};
       isCorrect: isCorrect,
       durationMs: durationMs,
     });
+
+    // 作文：记录本场已选话题（下一道作文选题时排除重复）
+    if (q.question_type === 'essay') {
+      const topicEv = actionLog.find((e) => e.event === 'essay_topic_selected');
+      if (topicEv && topicEv.topic_id && !state.essayChosenTopics.includes(topicEv.topic_id)) {
+        state.essayChosenTopics.push(topicEv.topic_id);
+      }
+    }
 
     const payload = {
       session_id: state.sessionId,

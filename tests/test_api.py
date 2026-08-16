@@ -98,18 +98,22 @@ for lv in ("hsk12", "hsk34"):
     print(f"✅ Test 4b: api_get_tasks(level={lv}) returns {result['total']} tasks, "
           f"first={qtypes[0]}, last={qtypes[-1]}")
 
-# Verify task structure & essay images (two essays: picture + hometown)
+# Verify task structure & essay topic pool (two essays share a topic pool)
 task = result["tasks"][-1]
 assert "id" in task and "data_json" in task and "level" in task
 essay_types = [t for t in result["tasks"] if t["question_type"] == "essay"]
 assert len(essay_types) == 2, f"Should be 2 essays, got {len(essay_types)}"
-picture_essay, hometown_essay = essay_types[0], essay_types[1]
-assert len(picture_essay["data_json"]["images"]) == 3
-assert len(hometown_essay["data_json"]["images"]) == 0
-assert "scenario_i18n" in picture_essay["data_json"]
-assert "scenario_i18n" in hometown_essay["data_json"]
-print(f"  Essay 1 (picture): {len(picture_essay['data_json']['images'])} images")
-print(f"  Essay 2 (hometown): {len(hometown_essay['data_json']['images'])} images, has scenario_i18n")
+for et in essay_types:
+    topics = et["data_json"].get("topics", [])
+    assert len(topics) == 5, f"Essay should carry 5 topics, got {len(topics)}"
+    for topic in topics:
+        assert topic.get("id") and topic.get("emoji"), "topic needs id + emoji"
+        assert "title_i18n" in topic and "scenario_i18n" in topic
+        assert "prompt_i18n" in topic and "hints_i18n" in topic
+        assert "zh" in topic["hints_i18n"], "hints must include Chinese"
+    assert "images" in et["data_json"] and et["data_json"]["images"] == [], "essay images should be empty"
+print(f"  Essays: {len(essay_types)} questions, each with {len(essay_types[0]['data_json']['topics'])} topics")
+print(f"  Topic sample: {essay_types[0]['data_json']['topics'][0]['emoji']} {essay_types[0]['data_json']['topics'][0]['title_i18n']['zh']}")
 
 # Verify stimulus_i18n present on a selection question
 sel_task = next(t for t in result["tasks"] if t["question_type"] == "selection_radical")

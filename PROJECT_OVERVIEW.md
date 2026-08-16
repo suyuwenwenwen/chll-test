@@ -410,3 +410,30 @@ python server.py
 - `wsgi.py` 不再设置占位配置；`local_config.py` 简化为"无需配置"（注释保留将来启用方法）
 - 验证：API 测试全绿（34 题、17/级、导出正常，不再有邮件日志）
 
+### 2026-08-06 — 题库同步改 UPSERT + 线上部署问题定位
+- **问题**：线上 Reload 后仍是旧版（16 题、无翻译题干）。定位两处根因：
+  1. PythonAnywhere 的 WSGI 入口是 `/var/www/suyuwenwenwen_pythonanywhere_com_wsgi.py`（默认文件），其内容为引导代码（`from wsgi import application`）指向项目——该引导一直正确；
+  2. 真正根因是数据库旧题库：`sync_questions_to_db` 只在"级别缺失"时插入，服务器库已有旧 16 题 → 新代码跳过更新
+- **修复**：`sync_questions_to_db` 改为 **UPSERT**（按 `(level, order_idx)` 更新或插入，题目 id 不变 → 实验数据引用完好）。改题库后 pull + Reload 自动生效。新增 `tools/verify_upsert.py` 回归验证（模拟旧 16 题库 → 更新为 17 题/级、essay=2、含 `stimulus_i18n`、旧 id 保留）
+- 验证：三套测试全绿 + UPSERT 场景验证通过
+
+### 2026-08-06 — 作文提交提示按是否最后一题区分
+- **问题**：`submitEssay` 无条件显示"感谢您的参与，所有数据已保存"，但每套现在有两道作文（第 16 看图写话 + 第 17 故乡），第一道提交后不应显示致谢
+- **修复**：`app.js` 渲染每题时在 `quiz-card` 标记 `isLast`（`currentIdx+1 >= tasks.length`，与后端 `is_last_trial` 一致）；`question-engine.js` 按 `isLast` 显示——非末题显示「已提交，请继续下一题」，末题才显示致谢；`i18n.js` 新增 `essay_submitted` 5 语言文案
+- 验证：浏览器实测第 16 题提交显示"已提交，请继续下一题"、第 17 题显示致谢、全流程到完成页正常
+
+### 2026-08-06 — 安卓/iOS 输入差异：三种解决方案（**待商议，未实施**）
+**背景**：iOS 可记录拼音→汉字轨迹（`pengy→朋友`），安卓只能记录汉字（拼音在系统候选栏，网页无法读取，平台硬限制，已用真实数据证实：`keydown.key=Unidentified`、`compositionupdate.data` 空、`beforeinput.data` 为汉字）。
+
+- **方案 A（推荐）— 数据分析补偿**：利用安卓已有的逐词汉字序列（`beforeinput.data`）+ 事件时间戳，在导出 Excel 时生成"打字过程摘要"（打了哪些词、每词几字、每词输入耗时、修改行为），使安卓数据可分析打字过程（词级粒度），iOS 保留拼音级粒度，论文注明差异即可
+- **方案 B（最省事）— 分平台分析**：iOS 做拼音→汉字映射分析，安卓做"逐词输入 + 修改行为"分析，不动代码，仅论文方法部分说明平台差异
+- **方案 C（不推荐）— 网页内嵌拼音键盘**：网页自渲染键盘以 100% 记录按键与拼音，但改变实验生态（被试不再用系统输入法），与研究主题冲突，不可取
+
+**建议**：A + B 组合；待与用户进一步商议后实施。
+
+### 2026-08-16 — 作文改为选题池（被试自选 2 个话题来写）
+- **废弃**：原两篇固定作文（看图写话 + 故乡文字作文）及其 3 张作文图片（移入 `deprecated/essay-images/`）
+- **选题池**：5 个开放话题（🌤️我的周末 / 🍜我最喜欢的食物 / 👨‍👩‍👧我的家人 / 🐶如果我能养一只宠物 / ✈️我最想去的地方），每个含 emoji、5 语言标题/题干/引导语、提示词（**各语言提示词均含中文对应**，如 `周末(weekend)`），方便学习者知道写什么
+- **交互**：每级 2 道作文共用选题池；被试进入作文题先选 1 个话题再写作；第二篇作文选题时**自动排除已选话题**（不重复）
+- **实现**：`renderEssay` 拆为"选题阶段 + 写作阶段"；`app.js` 用 `state.essayChosenTopics` 跨题记录 + `quiz-card.dataset.chosen`（在 render 前设置）；`logger.js` 新增 `essay_topic_selected` 事件（导出可分析被试选了哪些话题）；`server.py` `data_keys` 加 `"topics"`；`build_question_banks.py` 重写作文部分；`test_api.py` 断言改为 topics 结构、`test_backend.py` 静态文件列表更新
+- **验证**：三套测试全绿；浏览器端到端（第 16 题 5 话题选题→写作→"已提交，请继续下一题"；第 17 题剩 4 话题排除已选→写作→致谢→完成页）；导出含 2 条 `essay_topic_selected` 事件

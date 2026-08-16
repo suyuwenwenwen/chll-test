@@ -3,32 +3,169 @@
     "id": "es_hsk12_001",
     "question_type": "essay",
     "target_word": "",
-    "images": [
-      "img/essay/essay1_arrive.jpg",
-      "img/essay/essay2_order.jpg",
-      "img/essay/essay3_dine.jpg"
+    "images": [],
+    "topics": [
+      {
+        "id": "weekend",
+        "emoji": "🌤️",
+        "title_i18n": {
+          "zh": "我的周末",
+          "en": "My Weekend",
+          "vi": "Cuối tuần của tôi",
+          "ja": "私の週末",
+          "ko": "나의 주말"
+        },
+        "scenario_i18n": {
+          "zh": "你的周末通常怎么过？\n\n请用中文写一写：周末你做什么、去哪里、和谁在一起、开不开心。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "How do you usually spend your weekend?\n\nWrite in Chinese: what you do on weekends, where you go, who you are with, and whether you enjoy it.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Cuối tuần bạn thường làm gì?\n\nHãy viết bằng tiếng Trung: cuối tuần bạn làm gì, đi đâu, ở cùng ai, có vui không.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "あなたの週末はいつもどのように過ごしていますか？\n\n中国語で書いてください：週末に何をするか、どこへ行くか、誰といるか、楽しいかどうか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "당신은 주말에 보통 어떻게 지내나요?\n\n중국어로 써 보세요: 주말에 무엇을 하는지, 어디에 가는지, 누구와 함께하는지, 즐거운지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你的周末（写得越多越好！）",
+          "en": "Write about your weekend in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về cuối tuần của bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "週末について中国語で書いてください（たくさん書いてください！）",
+          "ko": "주말에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：周末、起床、吃饭、学习、朋友、玩、开心、休息",
+          "en": "Hint words: 周末(weekend)、起床(get up)、吃饭(eat)、学习(study)、朋友(friend)、玩(have fun)、开心(happy)、休息(rest)",
+          "vi": "Từ gợi ý: 周末(ngày cuối tuần)、起床(thức dậy)、吃饭(ăn cơm)、学习(học tập)、朋友(bạn bè)、玩(vui chơi)、开心(vui vẻ)、休息(nghỉ ngơi)",
+          "ja": "ヒント：周末(週末)、起床(起きる)、吃饭(食事する)、学习(勉強する)、朋友(友達)、玩(遊ぶ)、开心(楽しい)、休息(休む)",
+          "ko": "힌트: 周末(주말)、起床(기상)、吃饭(밥 먹기)、学习(공부)、朋友(친구)、玩(놀기)、开心(기쁨)、休息(휴식)"
+        }
+      },
+      {
+        "id": "food",
+        "emoji": "🍜",
+        "title_i18n": {
+          "zh": "我最喜欢的食物",
+          "en": "My Favorite Food",
+          "vi": "Món ăn yêu thích của tôi",
+          "ja": "私の好きな食べ物",
+          "ko": "내가 가장 좋아하는 음식"
+        },
+        "scenario_i18n": {
+          "zh": "你最喜欢的食物是什么？\n\n请用中文写一写：它是什么味道、你什么时候吃它、和谁一起吃、为什么喜欢它。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "What is your favorite food?\n\nWrite in Chinese: what it tastes like, when you eat it, who you eat it with, and why you like it.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Món ăn bạn thích nhất là gì?\n\nHãy viết bằng tiếng Trung: nó có vị gì, bạn ăn nó khi nào, ăn cùng ai, và tại sao bạn thích nó.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "あなたの一番好きな食べ物は何ですか？\n\n中国語で書いてください：どんな味か、いつ食べるか、誰と食べるか、なぜ好きか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "당신이 가장 좋아하는 음식은 무엇인가요?\n\n중국어로 써 보세요: 맛이 어떤지, 언제 먹는지, 누구와 먹는지, 왜 좋아하는지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你最喜欢的食物（写得越多越好！）",
+          "en": "Write about your favorite food in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về món ăn yêu thích của bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "好きな食べ物について中国語で書いてください（たくさん書いてください！）",
+          "ko": "좋아하는 음식에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：好吃、味道、甜的、辣的、妈妈做的、饭馆、朋友、一起",
+          "en": "Hint words: 好吃(delicious)、味道(taste)、甜的(sweet)、辣的(spicy)、妈妈做的(mom's cooking)、饭馆(restaurant)、朋友(friend)、一起(together)",
+          "vi": "Từ gợi ý: 好吃(ngon)、味道(vị)、甜的(ngọt)、辣的(cay)、妈妈做的(mẹ nấu)、饭馆(nhà hàng)、朋友(bạn bè)、一起(cùng nhau)",
+          "ja": "ヒント：好吃(おいしい)、味道(味)、甜的(甘い)、辣的(辛い)、妈妈做的(母の手作り)、饭馆(レストラン)、朋友(友達)、一起(一緒に)",
+          "ko": "힌트: 好吃(맛있다)、味道(맛)、甜的(달다)、辣的(맵다)、妈妈做的(엄마가 만든)、饭馆(식당)、朋友(친구)、一起(함께)"
+        }
+      },
+      {
+        "id": "family",
+        "emoji": "👨‍👩‍👧",
+        "title_i18n": {
+          "zh": "我的家人",
+          "en": "My Family",
+          "vi": "Gia đình của tôi",
+          "ja": "私の家族",
+          "ko": "나의 가족"
+        },
+        "scenario_i18n": {
+          "zh": "请用中文介绍你的家人：你家有谁、他/她们是什么样的人、平时喜欢做什么、你最喜欢谁。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "Introduce your family in Chinese: who is in your family, what they are like, what they like to do, and who you like the most.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Hãy giới thiệu gia đình bạn bằng tiếng Trung: gia đình bạn có những ai, họ là người thế nào, họ thích làm gì, bạn thích ai nhất.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "中国語で家族を紹介してください：家族に誰がいるか、どんな人か、普段何をするのが好きか、誰が一番好きか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "중국어로 가족을 소개해 보세요: 가족에 누가 있는지, 어떤 사람인지, 평소에 무엇을 좋아하는지, 누구를 가장 좋아하는지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你的家人（写得越多越好！）",
+          "en": "Write about your family in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về gia đình bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "家族について中国語で書いてください（たくさん書いてください！）",
+          "ko": "가족에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：爸爸、妈妈、哥哥、姐姐、弟弟、妹妹、喜欢、一起、帮助",
+          "en": "Hint words: 爸爸(dad)、妈妈(mom)、哥哥(older brother)、姐姐(older sister)、弟弟(younger brother)、妹妹(younger sister)、喜欢(like)、一起(together)、帮助(help)",
+          "vi": "Từ gợi ý: 爸爸(bố)、妈妈(mẹ)、哥哥(anh trai)、姐姐(chị gái)、弟弟(em trai)、妹妹(em gái)、喜欢(thích)、一起(cùng nhau)、帮助(giúp đỡ)",
+          "ja": "ヒント：爸爸(お父さん)、妈妈(お母さん)、哥哥(兄)、姐姐(姉)、弟弟(弟)、妹妹(妹)、喜欢(好き)、一起(一緒に)、帮助(手伝う)",
+          "ko": "힌트: 爸爸(아빠)、妈妈(엄마)、哥哥(형/오빠)、姐姐(누나/언니)、弟弟(남동생)、妹妹(여동생)、喜欢(좋아하다)、一起(함께)、帮助(돕다)"
+        }
+      },
+      {
+        "id": "pet",
+        "emoji": "🐶",
+        "title_i18n": {
+          "zh": "如果我能养一只宠物",
+          "en": "If I Could Have a Pet",
+          "vi": "Nếu tôi có thể nuôi một con thú cưng",
+          "ja": "ペットを飼えるとしたら",
+          "ko": "내가 반려동물을 키울 수 있다면"
+        },
+        "scenario_i18n": {
+          "zh": "如果让你养一只宠物，你会养什么？\n\n请用中文写一写：你想养什么动物、为什么想养它、你会怎么照顾它。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "If you could have a pet, what would you choose?\n\nWrite in Chinese: what animal you would keep, why you want it, and how you would take care of it.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Nếu được nuôi một con thú cưng, bạn sẽ nuôi con gì?\n\nHãy viết bằng tiếng Trung: bạn muốn nuôi con gì, tại sao, và bạn sẽ chăm sóc nó thế nào.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "ペットを飼えるとしたら、何を飼いますか？\n\n中国語で書いてください：どんな動物を飼いたいか、なぜ飼いたいか、どう世話するか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "반려동물을 키울 수 있다면 무엇을 키우겠습니까?\n\n중국어로 써 보세요: 어떤 동물을 키우고 싶은지, 왜 키우고 싶은지, 어떻게 돌볼지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你想养的宠物（写得越多越好！）",
+          "en": "Write about the pet you would like in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về thú cưng bạn muốn nuôi bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "飼いたいペットについて中国語で書いてください（たくさん書いてください！）",
+          "ko": "키우고 싶은 반려동물에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：狗、猫、可爱、照顾、喂、每天、玩、家",
+          "en": "Hint words: 狗(dog)、猫(cat)、可爱(cute)、照顾(take care of)、喂(feed)、每天(every day)、玩(play)、家(home)",
+          "vi": "Từ gợi ý: 狗(chó)、猫(mèo)、可爱(đáng yêu)、照顾(chăm sóc)、喂(cho ăn)、每天(mỗi ngày)、玩(chơi)、家(nhà)",
+          "ja": "ヒント：狗(犬)、猫(猫)、可爱(かわいい)、照顾(世話する)、喂(餌をやる)、每天(毎日)、玩(遊ぶ)、家(家)",
+          "ko": "힌트: 狗(개)、猫(고양이)、可爱(귀엽다)、照顾(돌보다)、喂(먹이 주다)、每天(매일)、玩(놀다)、家(집)"
+        }
+      },
+      {
+        "id": "travel",
+        "emoji": "✈️",
+        "title_i18n": {
+          "zh": "我最想去的地方",
+          "en": "A Place I Want to Visit",
+          "vi": "Nơi tôi muốn đến nhất",
+          "ja": "私が行きたい場所",
+          "ko": "내가 가장 가고 싶은 곳"
+        },
+        "scenario_i18n": {
+          "zh": "你最想去哪里旅行？\n\n请用中文写一写：你想去哪个城市或国家、那里有什么吸引你、你想和谁一起去、做什么。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "Where would you most like to travel?\n\nWrite in Chinese: which city or country you want to visit, what attracts you there, who you would go with, and what you would do.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Bạn muốn đi du lịch ở đâu nhất?\n\nHãy viết bằng tiếng Trung: bạn muốn đến thành phố hay quốc gia nào, điều gì ở đó thu hút bạn, bạn muốn đi cùng ai và làm gì.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "一番行きたい旅行先はどこですか？\n\n中国語で書いてください：どの都市や国に行きたいか、何に惹かれるか、誰と行きたいか、何をするか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "가장 가고 싶은 여행지는 어디인가요?\n\n중국어로 써 보세요: 어느 도시나 나라에 가고 싶은지, 무엇이 끌리는지, 누구와 가고 싶은지, 무엇을 할지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你最想去的地方（写得越多越好！）",
+          "en": "Write about the place you want to visit in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về nơi bạn muốn đến bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "行きたい場所について中国語で書いてください（たくさん書いてください！）",
+          "ko": "가고 싶은 곳에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：旅行、城市、漂亮、美食、朋友、一起、拍照、开心",
+          "en": "Hint words: 旅行(travel)、城市(city)、漂亮(beautiful)、美食(delicious food)、朋友(friend)、一起(together)、拍照(take photos)、开心(happy)",
+          "vi": "Từ gợi ý: 旅行(du lịch)、城市(thành phố)、漂亮(đẹp)、美食(đồ ăn ngon)、朋友(bạn bè)、一起(cùng nhau)、拍照(chụp ảnh)、开心(vui vẻ)",
+          "ja": "ヒント：旅行(旅行)、城市(都市)、漂亮(きれい)、美食(美食)、朋友(友達)、一起(一緒に)、拍照(写真を撮る)、开心(楽しい)",
+          "ko": "힌트: 旅行(여행)、城市(도시)、漂亮(아름답다)、美食(맛있는 음식)、朋友(친구)、一起(함께)、拍照(사진 찍기)、开心(기쁨)"
+        }
+      }
     ],
-    "scenario_i18n": {
-      "zh": "你的好朋友第一次来中国，你们一起去了一家「老北京风味餐馆」。\n\n请按照图片顺序（1 进店 → 2 点菜 → 3 享用），用中文写下这次吃饭的故事。\n\n写得越多越好，我们很想知道你的想法！",
-      "en": "Your good friend is visiting China for the first time, and you take them to an old Beijing-style restaurant.\n\nLook at the three pictures in order (1 arrive → 2 order → 3 enjoy) and write the story of this meal in Chinese.\n\nThe more you write, the better — we would love to hear your story!",
-      "vi": "Người bạn thân của bạn lần đầu đến Trung Quốc, hai người cùng đến một nhà hàng phong cách Bắc Kinh cổ.\n\nHãy nhìn ba bức tranh theo thứ tự (1 vào quán → 2 gọi món → 3 thưởng thức) và viết câu chuyện bữa ăn này bằng tiếng Trung.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết câu chuyện của bạn!",
-      "ja": "親友が初めて中国に来ました。あなたはその友達を「老北京風味レストラン」に連れて行きます。\n\n3枚の絵の順番（1 入店 → 2 注文 → 3 食事）に沿って、中国語でこの食事の物語を書いてください。\n\nたくさん書けば書くほど嬉しいです。",
-      "ko": "당신의 좋은 친구가 처음으로 중국에 왔습니다. 두 사람은 함께 '올드베이징(老北京) 풍미 식당'에 갑니다.\n\n세 장의 그림 순서(1 입장 → 2 주문 → 3 식사)를 보고 중국어로 이번 식사 이야기를 써 보세요.\n\n많이 쓸수록 좋습니다. 당신의 이야기를 듣고 싶어요!"
-    },
-    "prompt_i18n": {
-      "zh": "请根据三张图片，用中文写一写这个故事（写得越多越好！）",
-      "en": "Look at the three pictures and write the story in Chinese (write as much as you can!)",
-      "vi": "Hãy nhìn ba bức tranh và viết câu chuyện bằng tiếng Trung (viết càng nhiều càng tốt!)",
-      "ja": "3枚の絵を見て、中国語で物語を書いてください（たくさん書いてください！）",
-      "ko": "세 장의 그림을 보고 중국어로 이야기를 써 보세요 (많이 쓸수록 좋아요!)"
-    },
-    "hints_i18n": {
-      "zh": "提示词：餐馆、菜单、点菜、北京烤鸭、小笼包、麻婆豆腐、好吃、味道、朋友、下次",
-      "en": "Hint words: restaurant, menu, order, Beijing roast duck, xiaolongbao, mapo tofu, delicious, taste, friend, next time",
-      "vi": "Từ gợi ý: nhà hàng, thực đơn, gọi món, vịt quay Bắc Kinh, sủi cảo, đậu phụ Mapo, ngon, vị, bạn bè, lần sau",
-      "ja": "ヒント：レストラン、メニュー、注文、北京ダック、小籠包、麻婆豆腐、おいしい、味、友達、次回",
-      "ko": "힌트: 식당, 메뉴, 주문, 베이징 덕, 샤오룽바오, 마파두부, 맛있다, 맛, 친구, 다음에"
-    },
     "min_chars": 0,
     "max_chars": 500,
     "time_limit_seconds": 600,
@@ -39,27 +176,168 @@
     "question_type": "essay",
     "target_word": "",
     "images": [],
-    "scenario_i18n": {
-      "zh": "如果有朋友来到你的故乡，你会给他/她介绍什么呢？\n\n请用中文写一写：你会带朋友去哪里、吃什么特色美食、看什么新奇有趣的东西。\n\n写得越多越好，我们很想知道你的想法！",
-      "en": "If a friend came to your hometown, what would you introduce to him/her?\n\nWrite in Chinese: where would you take your friend, what local food would you eat, and what new and interesting things you would show.\n\nThe more you write, the better — we would love to hear your thoughts!",
-      "vi": "Nếu một người bạn đến quê hương của bạn, bạn sẽ giới thiệu gì cho họ?\n\nHãy viết bằng tiếng Trung: bạn sẽ dẫn bạn đến đâu, ăn món đặc sản gì, xem những thứ mới lạ thú vị gì.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
-      "ja": "友達があなたの故郷に来たら、何を紹介しますか？\n\n中国語で書いてください：友達をどこへ連れて行くか、どんな名物料理を食べるか、どんな面白いものを見せるか。\n\nたくさん書けば書くほど嬉しいです。",
-      "ko": "친구가 당신의 고향에 온다면 무엇을 소개하겠습니까?\n\n중국어로 써 보세요: 친구를 어디로 데려갈지, 어떤 특산 음식을 먹을지, 어떤 새롭고 재미있는 것을 보여줄지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
-    },
-    "prompt_i18n": {
-      "zh": "请用中文写一写你的故乡（写得越多越好！）",
-      "en": "Write about your hometown in Chinese (write as much as you can!)",
-      "vi": "Hãy viết về quê hương của bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
-      "ja": "故郷について中国語で書いてください（たくさん書いてください！）",
-      "ko": "고향에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
-    },
-    "hints_i18n": {
-      "zh": "提示词：家乡、旅游景点、特色美食、小吃、文化、朋友、欢迎、下次",
-      "en": "Hint words: hometown, tourist attractions, local food, snacks, culture, friend, welcome, next time",
-      "vi": "Từ gợi ý: quê hương, địa điểm du lịch, đặc sản, đồ ăn vặt, văn hóa, bạn bè, chào mừng, lần sau",
-      "ja": "ヒント：故郷、観光地、名物料理、軽食、文化、友達、歓迎、次回",
-      "ko": "힌트: 고향, 관광지, 향토 음식, 간식, 문화, 친구, 환영, 다음에"
-    },
+    "topics": [
+      {
+        "id": "weekend",
+        "emoji": "🌤️",
+        "title_i18n": {
+          "zh": "我的周末",
+          "en": "My Weekend",
+          "vi": "Cuối tuần của tôi",
+          "ja": "私の週末",
+          "ko": "나의 주말"
+        },
+        "scenario_i18n": {
+          "zh": "你的周末通常怎么过？\n\n请用中文写一写：周末你做什么、去哪里、和谁在一起、开不开心。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "How do you usually spend your weekend?\n\nWrite in Chinese: what you do on weekends, where you go, who you are with, and whether you enjoy it.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Cuối tuần bạn thường làm gì?\n\nHãy viết bằng tiếng Trung: cuối tuần bạn làm gì, đi đâu, ở cùng ai, có vui không.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "あなたの週末はいつもどのように過ごしていますか？\n\n中国語で書いてください：週末に何をするか、どこへ行くか、誰といるか、楽しいかどうか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "당신은 주말에 보통 어떻게 지내나요?\n\n중국어로 써 보세요: 주말에 무엇을 하는지, 어디에 가는지, 누구와 함께하는지, 즐거운지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你的周末（写得越多越好！）",
+          "en": "Write about your weekend in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về cuối tuần của bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "週末について中国語で書いてください（たくさん書いてください！）",
+          "ko": "주말에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：周末、起床、吃饭、学习、朋友、玩、开心、休息",
+          "en": "Hint words: 周末(weekend)、起床(get up)、吃饭(eat)、学习(study)、朋友(friend)、玩(have fun)、开心(happy)、休息(rest)",
+          "vi": "Từ gợi ý: 周末(ngày cuối tuần)、起床(thức dậy)、吃饭(ăn cơm)、学习(học tập)、朋友(bạn bè)、玩(vui chơi)、开心(vui vẻ)、休息(nghỉ ngơi)",
+          "ja": "ヒント：周末(週末)、起床(起きる)、吃饭(食事する)、学习(勉強する)、朋友(友達)、玩(遊ぶ)、开心(楽しい)、休息(休む)",
+          "ko": "힌트: 周末(주말)、起床(기상)、吃饭(밥 먹기)、学习(공부)、朋友(친구)、玩(놀기)、开心(기쁨)、休息(휴식)"
+        }
+      },
+      {
+        "id": "food",
+        "emoji": "🍜",
+        "title_i18n": {
+          "zh": "我最喜欢的食物",
+          "en": "My Favorite Food",
+          "vi": "Món ăn yêu thích của tôi",
+          "ja": "私の好きな食べ物",
+          "ko": "내가 가장 좋아하는 음식"
+        },
+        "scenario_i18n": {
+          "zh": "你最喜欢的食物是什么？\n\n请用中文写一写：它是什么味道、你什么时候吃它、和谁一起吃、为什么喜欢它。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "What is your favorite food?\n\nWrite in Chinese: what it tastes like, when you eat it, who you eat it with, and why you like it.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Món ăn bạn thích nhất là gì?\n\nHãy viết bằng tiếng Trung: nó có vị gì, bạn ăn nó khi nào, ăn cùng ai, và tại sao bạn thích nó.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "あなたの一番好きな食べ物は何ですか？\n\n中国語で書いてください：どんな味か、いつ食べるか、誰と食べるか、なぜ好きか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "당신이 가장 좋아하는 음식은 무엇인가요?\n\n중국어로 써 보세요: 맛이 어떤지, 언제 먹는지, 누구와 먹는지, 왜 좋아하는지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你最喜欢的食物（写得越多越好！）",
+          "en": "Write about your favorite food in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về món ăn yêu thích của bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "好きな食べ物について中国語で書いてください（たくさん書いてください！）",
+          "ko": "좋아하는 음식에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：好吃、味道、甜的、辣的、妈妈做的、饭馆、朋友、一起",
+          "en": "Hint words: 好吃(delicious)、味道(taste)、甜的(sweet)、辣的(spicy)、妈妈做的(mom's cooking)、饭馆(restaurant)、朋友(friend)、一起(together)",
+          "vi": "Từ gợi ý: 好吃(ngon)、味道(vị)、甜的(ngọt)、辣的(cay)、妈妈做的(mẹ nấu)、饭馆(nhà hàng)、朋友(bạn bè)、一起(cùng nhau)",
+          "ja": "ヒント：好吃(おいしい)、味道(味)、甜的(甘い)、辣的(辛い)、妈妈做的(母の手作り)、饭馆(レストラン)、朋友(友達)、一起(一緒に)",
+          "ko": "힌트: 好吃(맛있다)、味道(맛)、甜的(달다)、辣的(맵다)、妈妈做的(엄마가 만든)、饭馆(식당)、朋友(친구)、一起(함께)"
+        }
+      },
+      {
+        "id": "family",
+        "emoji": "👨‍👩‍👧",
+        "title_i18n": {
+          "zh": "我的家人",
+          "en": "My Family",
+          "vi": "Gia đình của tôi",
+          "ja": "私の家族",
+          "ko": "나의 가족"
+        },
+        "scenario_i18n": {
+          "zh": "请用中文介绍你的家人：你家有谁、他/她们是什么样的人、平时喜欢做什么、你最喜欢谁。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "Introduce your family in Chinese: who is in your family, what they are like, what they like to do, and who you like the most.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Hãy giới thiệu gia đình bạn bằng tiếng Trung: gia đình bạn có những ai, họ là người thế nào, họ thích làm gì, bạn thích ai nhất.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "中国語で家族を紹介してください：家族に誰がいるか、どんな人か、普段何をするのが好きか、誰が一番好きか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "중국어로 가족을 소개해 보세요: 가족에 누가 있는지, 어떤 사람인지, 평소에 무엇을 좋아하는지, 누구를 가장 좋아하는지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你的家人（写得越多越好！）",
+          "en": "Write about your family in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về gia đình bạn bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "家族について中国語で書いてください（たくさん書いてください！）",
+          "ko": "가족에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：爸爸、妈妈、哥哥、姐姐、弟弟、妹妹、喜欢、一起、帮助",
+          "en": "Hint words: 爸爸(dad)、妈妈(mom)、哥哥(older brother)、姐姐(older sister)、弟弟(younger brother)、妹妹(younger sister)、喜欢(like)、一起(together)、帮助(help)",
+          "vi": "Từ gợi ý: 爸爸(bố)、妈妈(mẹ)、哥哥(anh trai)、姐姐(chị gái)、弟弟(em trai)、妹妹(em gái)、喜欢(thích)、一起(cùng nhau)、帮助(giúp đỡ)",
+          "ja": "ヒント：爸爸(お父さん)、妈妈(お母さん)、哥哥(兄)、姐姐(姉)、弟弟(弟)、妹妹(妹)、喜欢(好き)、一起(一緒に)、帮助(手伝う)",
+          "ko": "힌트: 爸爸(아빠)、妈妈(엄마)、哥哥(형/오빠)、姐姐(누나/언니)、弟弟(남동생)、妹妹(여동생)、喜欢(좋아하다)、一起(함께)、帮助(돕다)"
+        }
+      },
+      {
+        "id": "pet",
+        "emoji": "🐶",
+        "title_i18n": {
+          "zh": "如果我能养一只宠物",
+          "en": "If I Could Have a Pet",
+          "vi": "Nếu tôi có thể nuôi một con thú cưng",
+          "ja": "ペットを飼えるとしたら",
+          "ko": "내가 반려동물을 키울 수 있다면"
+        },
+        "scenario_i18n": {
+          "zh": "如果让你养一只宠物，你会养什么？\n\n请用中文写一写：你想养什么动物、为什么想养它、你会怎么照顾它。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "If you could have a pet, what would you choose?\n\nWrite in Chinese: what animal you would keep, why you want it, and how you would take care of it.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Nếu được nuôi một con thú cưng, bạn sẽ nuôi con gì?\n\nHãy viết bằng tiếng Trung: bạn muốn nuôi con gì, tại sao, và bạn sẽ chăm sóc nó thế nào.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "ペットを飼えるとしたら、何を飼いますか？\n\n中国語で書いてください：どんな動物を飼いたいか、なぜ飼いたいか、どう世話するか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "반려동물을 키울 수 있다면 무엇을 키우겠습니까?\n\n중국어로 써 보세요: 어떤 동물을 키우고 싶은지, 왜 키우고 싶은지, 어떻게 돌볼지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你想养的宠物（写得越多越好！）",
+          "en": "Write about the pet you would like in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về thú cưng bạn muốn nuôi bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "飼いたいペットについて中国語で書いてください（たくさん書いてください！）",
+          "ko": "키우고 싶은 반려동물에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：狗、猫、可爱、照顾、喂、每天、玩、家",
+          "en": "Hint words: 狗(dog)、猫(cat)、可爱(cute)、照顾(take care of)、喂(feed)、每天(every day)、玩(play)、家(home)",
+          "vi": "Từ gợi ý: 狗(chó)、猫(mèo)、可爱(đáng yêu)、照顾(chăm sóc)、喂(cho ăn)、每天(mỗi ngày)、玩(chơi)、家(nhà)",
+          "ja": "ヒント：狗(犬)、猫(猫)、可爱(かわいい)、照顾(世話する)、喂(餌をやる)、每天(毎日)、玩(遊ぶ)、家(家)",
+          "ko": "힌트: 狗(개)、猫(고양이)、可爱(귀엽다)、照顾(돌보다)、喂(먹이 주다)、每天(매일)、玩(놀다)、家(집)"
+        }
+      },
+      {
+        "id": "travel",
+        "emoji": "✈️",
+        "title_i18n": {
+          "zh": "我最想去的地方",
+          "en": "A Place I Want to Visit",
+          "vi": "Nơi tôi muốn đến nhất",
+          "ja": "私が行きたい場所",
+          "ko": "내가 가장 가고 싶은 곳"
+        },
+        "scenario_i18n": {
+          "zh": "你最想去哪里旅行？\n\n请用中文写一写：你想去哪个城市或国家、那里有什么吸引你、你想和谁一起去、做什么。\n\n写得越多越好，我们很想知道你的想法！",
+          "en": "Where would you most like to travel?\n\nWrite in Chinese: which city or country you want to visit, what attracts you there, who you would go with, and what you would do.\n\nThe more you write, the better — we would love to hear your thoughts!",
+          "vi": "Bạn muốn đi du lịch ở đâu nhất?\n\nHãy viết bằng tiếng Trung: bạn muốn đến thành phố hay quốc gia nào, điều gì ở đó thu hút bạn, bạn muốn đi cùng ai và làm gì.\n\nViết càng nhiều càng tốt, chúng tôi rất muốn biết suy nghĩ của bạn!",
+          "ja": "一番行きたい旅行先はどこですか？\n\n中国語で書いてください：どの都市や国に行きたいか、何に惹かれるか、誰と行きたいか、何をするか。\n\nたくさん書けば書くほど嬉しいです。",
+          "ko": "가장 가고 싶은 여행지는 어디인가요?\n\n중국어로 써 보세요: 어느 도시나 나라에 가고 싶은지, 무엇이 끌리는지, 누구와 가고 싶은지, 무엇을 할지.\n\n많이 쓸수록 좋습니다. 당신의 생각이 궁금해요!"
+        },
+        "prompt_i18n": {
+          "zh": "请用中文写一写你最想去的地方（写得越多越好！）",
+          "en": "Write about the place you want to visit in Chinese (write as much as you can!)",
+          "vi": "Hãy viết về nơi bạn muốn đến bằng tiếng Trung (viết càng nhiều càng tốt!)",
+          "ja": "行きたい場所について中国語で書いてください（たくさん書いてください！）",
+          "ko": "가고 싶은 곳에 대해 중국어로 써 보세요 (많이 쓸수록 좋아요!)"
+        },
+        "hints_i18n": {
+          "zh": "提示词：旅行、城市、漂亮、美食、朋友、一起、拍照、开心",
+          "en": "Hint words: 旅行(travel)、城市(city)、漂亮(beautiful)、美食(delicious food)、朋友(friend)、一起(together)、拍照(take photos)、开心(happy)",
+          "vi": "Từ gợi ý: 旅行(du lịch)、城市(thành phố)、漂亮(đẹp)、美食(đồ ăn ngon)、朋友(bạn bè)、一起(cùng nhau)、拍照(chụp ảnh)、开心(vui vẻ)",
+          "ja": "ヒント：旅行(旅行)、城市(都市)、漂亮(きれい)、美食(美食)、朋友(友達)、一起(一緒に)、拍照(写真を撮る)、开心(楽しい)",
+          "ko": "힌트: 旅行(여행)、城市(도시)、漂亮(아름답다)、美食(맛있는 음식)、朋友(친구)、一起(함께)、拍照(사진 찍기)、开心(기쁨)"
+        }
+      }
+    ],
     "min_chars": 0,
     "max_chars": 500,
     "time_limit_seconds": 600,

@@ -63,6 +63,9 @@ window.CHLL = window.CHLL || {};
       essay_submitted: '已提交，请继续下一题',
       essay_step_prefix: '第',
       essay_step_suffix: '步',
+      essay_topic_title: '请从下面选一个话题来写：',
+      essay_topic_sub: '选好后就可以开始写了',
+      essay_topic_empty: '没有可选的话题了',
 
       report_title: '诊断报告',
       report_accuracy: '正确率',
@@ -128,6 +131,9 @@ window.CHLL = window.CHLL || {};
       essay_submitted: 'Submitted. Continue to the next question',
       essay_step_prefix: 'Step ',
       essay_step_suffix: '',
+      essay_topic_title: 'Choose a topic to write about:',
+      essay_topic_sub: 'Select one, then start writing',
+      essay_topic_empty: 'No topics left to choose',
 
       report_title: 'Diagnostic Report',
       report_accuracy: 'Accuracy',
@@ -193,6 +199,9 @@ window.CHLL = window.CHLL || {};
       essay_submitted: 'Đã nộp. Tiếp tục câu hỏi tiếp theo',
       essay_step_prefix: 'Bước ',
       essay_step_suffix: '',
+      essay_topic_title: 'Hãy chọn một chủ đề để viết:',
+      essay_topic_sub: 'Chọn xong là có thể bắt đầu viết',
+      essay_topic_empty: 'Không còn chủ đề để chọn',
 
       report_title: 'Báo Cáo Chẩn Đoán',
       report_accuracy: 'Độ Chính Xác',
@@ -258,6 +267,9 @@ window.CHLL = window.CHLL || {};
       essay_submitted: '提出しました。次の問題へ進んでください',
       essay_step_prefix: 'ステップ ',
       essay_step_suffix: '',
+      essay_topic_title: '書く話題をひとつ選んでください：',
+      essay_topic_sub: '選んだら書き始められます',
+      essay_topic_empty: '選べる話題は残っていません',
 
       report_title: '診断レポート',
       report_accuracy: '正答率',
@@ -323,6 +335,9 @@ window.CHLL = window.CHLL || {};
       essay_submitted: '제출 완료. 다음 문제로 계속하세요',
       essay_step_prefix: '단계 ',
       essay_step_suffix: '',
+      essay_topic_title: '쓸 주제를 하나 선택하세요:',
+      essay_topic_sub: '선택하면 바로 쓸 수 있어요',
+      essay_topic_empty: '선택할 주제가 없습니다',
 
       report_title: '진단 보고서',
       report_accuracy: '정확도',
