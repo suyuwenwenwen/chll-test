@@ -7,7 +7,28 @@
 
 ---
 
-## 📁 项目文件结构
+## � 部署指南（置顶 · 每次改完代码按这个来）
+
+**服务器在 PythonAnywhere，Bash 控制台执行（只需 2 步）：**
+
+```bash
+cd /home/suyuwenwenwen/chll-test
+git status      # 若显示有未提交改动会挡住 pull，贴给我处理（一般没有）
+git pull        # 拉到 GitHub main 最新版
+```
+
+然后到 **Web 页点 Reload** 即可。
+
+**说明**
+- ✅ 无需任何配置：已摒弃邮件/管理接口；`local_config.py` 被 gitignore，pull 永不冲突
+- 🔄 Reload 时自动执行：建表/迁移 → `sync_questions_to_db`（UPSERT）→ 改题后题库自动同步、旧实验数据保留
+- ✔️ 验证：打开 https://suyuwenwenwen.pythonanywhere.com → 选语言 → 输入名字 → 选 A/B 级别 → 17 题（客观题 + 两道自选话题作文）
+
+**常规流程**：本地改完 → `git add -A` → `git commit -m "..."` → `git push` → 服务器 `git pull` → Web 页 Reload
+
+---
+
+## �📁 项目文件结构
 
 ```
 ThesisProject/
@@ -455,3 +476,6 @@ python server.py
 - **删除文件**：`seed_data.py`（旧版种子数据，`pinyin_to_char` 题型早已废弃）、`static/i18n.json`（未被任何页面引用，文案已全部迁入 `i18n.js`）、`fly.toml`/`Dockerfile`/`.dockerignore`（Render/Fly 弃用残留，未跟踪）、空目录 `static/img/essay/`
 - **清理死代码**：`style.css` 删除看图写话的 `.essay-images/.essay-figure/.essay-img/.essay-step` 样式；`i18n.js` 删除 `essay_step_prefix/essay_step_suffix`（5 语言，作文已改为选题池，不再使用）
 - **更新文档**：`PROJECT_OVERVIEW.md` 文件结构图更新为当前实际结构（hsk12/hsk34 题库、tools/、deprecated/、三套测试）
+
+### 2026-08-16 — 部署指南置顶
+- 在 `PROJECT_OVERVIEW.md` 最顶部新增「🚀 部署指南（置顶）」区块：`git pull` → Web 页 Reload，含无需配置说明、UPSERT 自动同步说明、验证步骤与常规流程
