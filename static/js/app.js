@@ -191,9 +191,20 @@ window.CHLL = window.CHLL || {};
     // Clean up previous question
     engine.cleanup();
 
-    // 在 render 之前设置题目元数据（renderEssay 内会读取 chosen 以排除已选话题）
+    // 在 render 之前设置题目元数据（renderEssay 内会读取 chosen 以确定写哪个话题）
     $('quiz-card').dataset.isLast = (state.currentIdx + 1 >= state.tasks.length) ? 'true' : 'false';
     $('quiz-card').dataset.chosen = JSON.stringify(state.essayChosenTopics);
+
+    // 分区提示：一、客观题 / 二、作文题
+    const secEl = $('quiz-section');
+    if (q.question_type === 'essay') {
+      secEl.textContent = i18n.t('quiz_section_essay');
+      secEl.classList.add('essay');
+    } else {
+      secEl.textContent = i18n.t('quiz_section_objective');
+      secEl.classList.remove('essay');
+    }
+    secEl.style.display = '';
 
     // Render question
     engine.render(q);
@@ -247,11 +258,13 @@ window.CHLL = window.CHLL || {};
       durationMs: durationMs,
     });
 
-    // 作文：记录本场已选话题（下一道作文选题时排除重复）
+    // 作文：一次记录本场选定的两个话题（按 order；第二道作文直接写第 2 个）
     if (q.question_type === 'essay') {
-      const topicEv = actionLog.find((e) => e.event === 'essay_topic_selected');
-      if (topicEv && topicEv.topic_id && !state.essayChosenTopics.includes(topicEv.topic_id)) {
-        state.essayChosenTopics.push(topicEv.topic_id);
+      const topicEvs = actionLog
+        .filter((e) => e.event === 'essay_topic_selected')
+        .sort((a, b) => (a.order || 1) - (b.order || 1));
+      if (topicEvs.length >= 2) {
+        state.essayChosenTopics = topicEvs.slice(0, 2).map((e) => e.topic_id);
       }
     }
 

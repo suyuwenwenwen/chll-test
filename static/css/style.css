@@ -897,6 +897,73 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   padding: 10px 4px;
 }
 
+/* 答题页分区提示（一、客观题 / 二、作文题） */
+.quiz-section {
+  margin: 0 auto 10px;
+  max-width: 680px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--red);
+  border-radius: 8px;
+  padding: 6px 14px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.quiz-section.essay {
+  background: var(--gold);
+}
+
+/* 作文选题：前导语 / 计数 / 多选选中态 / 提示 / 确定 */
+.essay-topic-lead {
+  font-size: 15px;
+  color: #5c5547;
+  background: #fdf6e6;
+  border-left: 4px solid var(--gold);
+  padding: 10px 14px;
+  margin: 4px 0 12px;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.essay-topic-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--red);
+  margin: 2px 0 8px;
+}
+
+.essay-topic-card.selected {
+  border-color: var(--red);
+  background: #fff3f0;
+  box-shadow: 0 0 0 2px rgba(196, 58, 49, 0.25);
+}
+
+.essay-topic-card.selected .essay-topic-title {
+  color: var(--red);
+}
+
+.essay-topic-need2 {
+  font-size: 13px;
+  color: #b8860b;
+  margin: 6px 2px;
+}
+
+.essay-topic-confirm {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.essay-topic-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 /* ── Fixation Overlay ──────────────────────────────────── */
 .fixation-overlay {
   position: fixed;

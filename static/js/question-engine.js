@@ -234,17 +234,25 @@ window.CHLL = window.CHLL || {};
     showNextButton();
   }
 
-  // ── Build essay UI (T6): topic select → write ─────────
+  // ── Build essay UI (T6): pick 2 topics → write ────────
   function renderEssay(q) {
     const data = q.data_json || {};
     const topics = data.topics || [];
     const contextEl = $('stim-context');
     contextEl.innerHTML = '';
 
-    // 已选话题（第二篇作文时排除已选的）
+    // 已选话题（一次选 2 个；第二篇作文直接写第 2 个）
     let chosen = [];
     try { chosen = JSON.parse($('quiz-card').dataset.chosen || '[]'); } catch (e) { chosen = []; }
-    const available = topics.filter((t) => !chosen.includes(t.id));
+
+    // 已一次选定 2 个话题 → 第二篇作文：直接写第 2 个（不再显示选题界面）
+    if (chosen.length === 2) {
+      const second = topics.find((t) => t.id === chosen[1]);
+      if (second) {
+        startEssayWriting(q, second, contextEl);
+        return;
+      }
+    }
 
     // 选题阶段：隐藏写作区与其余 UI
     $('stim-pinyin').style.display = 'none';
@@ -257,23 +265,29 @@ window.CHLL = window.CHLL || {};
     const promptEl = $('stim-prompt');
     promptEl.style.display = 'none';
 
-    // 标题 + 副标题
+    // 前导语（突出“两个”）
+    const lead = document.createElement('div');
+    lead.className = 'essay-topic-lead';
+    lead.textContent = i18n.t('essay_topic_lead');
+    contextEl.appendChild(lead);
+
+    // 标题
     const header = document.createElement('div');
     header.className = 'essay-topic-header';
     header.textContent = i18n.t('essay_topic_title');
     contextEl.appendChild(header);
-    const sub = document.createElement('div');
-    sub.className = 'essay-topic-sub';
-    sub.textContent = i18n.t('essay_topic_sub');
-    contextEl.appendChild(sub);
 
-    // 选题卡片
+    // 已选计数（突出 2）
+    const countEl = document.createElement('div');
+    countEl.className = 'essay-topic-count';
+    countEl.textContent = i18n.t('essay_topic_count') + ' 0 / 2';
+    contextEl.appendChild(countEl);
+
+    // 选题卡片（多选，最多 2 个）
+    const selected = [];
     const grid = document.createElement('div');
     grid.className = 'essay-topics';
-    if (available.length === 0) {
-      grid.innerHTML = '<div class="essay-topic-empty">' + i18n.t('essay_topic_empty') + '</div>';
-    }
-    available.forEach((topic) => {
+    topics.forEach((topic) => {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'essay-topic-card';
@@ -286,19 +300,52 @@ window.CHLL = window.CHLL || {};
       card.appendChild(emoji);
       card.appendChild(title);
       card.addEventListener('click', () => {
-        startEssayWriting(q, topic, contextEl);
+        const idx = selected.indexOf(topic.id);
+        if (idx >= 0) {
+          selected.splice(idx, 1);
+          card.classList.remove('selected');
+        } else {
+          if (selected.length >= 2) return; // 最多选 2 个
+          selected.push(topic.id);
+          card.classList.add('selected');
+        }
+        countEl.textContent = i18n.t('essay_topic_count') + ' ' + selected.length + ' / 2';
+        needEl.style.display = selected.length < 2 ? '' : 'none';
+        confirmBtn.disabled = selected.length < 2;
+        if (selected.length === 2) confirmBtn.focus();
       });
       grid.appendChild(card);
     });
     contextEl.appendChild(grid);
+
+    // “请选满 2 个”提示
+    const needEl = document.createElement('div');
+    needEl.className = 'essay-topic-need2';
+    needEl.textContent = i18n.t('essay_topic_need2');
+    contextEl.appendChild(needEl);
+
+    // 确定按钮（选满 2 个才可用）
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'btn btn-primary essay-topic-confirm';
+    confirmBtn.textContent = i18n.t('essay_topic_confirm');
+    confirmBtn.disabled = true;
+    confirmBtn.addEventListener('click', () => {
+      if (selected.length < 2) return;
+      // 统一记录两个选题事件（order 1 / 2）
+      const t1 = topics.find((t) => t.id === selected[0]);
+      const t2 = topics.find((t) => t.id === selected[1]);
+      if (t1) NS.Logger.recordEssayTopic(t1.id, i18n.get(t1.title_i18n || {}), 1);
+      if (t2) NS.Logger.recordEssayTopic(t2.id, i18n.get(t2.title_i18n || {}), 2);
+      // 进入写作第 1 个
+      if (t1) startEssayWriting(q, t1, contextEl);
+    });
+    contextEl.appendChild(confirmBtn);
     contextEl.style.display = '';
   }
 
-  // 进入所选话题的写作阶段
+  // 进入所选话题的写作阶段（选题事件已在“确定”时统一记录）
   function startEssayWriting(q, topic, contextEl) {
-    // 记录选题事件（写入 action_log，导出可分析被试选了什么话题）
-    NS.Logger.recordEssayTopic(topic.id, i18n.get(topic.title_i18n || {}));
-
     // 清空选题界面
     contextEl.innerHTML = '';
 

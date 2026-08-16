@@ -257,11 +257,13 @@ window.CHLL = window.CHLL || {};
 
   // ── Essay topic select (作文选题) ───────────────────────
   // Called when the participant picks a topic to write about
-  function recordEssayTopic(topicId, title) {
+  // order: 1 = first essay, 2 = second essay
+  function recordEssayTopic(topicId, title, order) {
     log.push({
       event: 'essay_topic_selected',
       topic_id: topicId,
       topic_title: title,
+      order: order || 1,
       ts: ts(),
     });
   }

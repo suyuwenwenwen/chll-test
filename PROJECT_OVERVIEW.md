@@ -437,3 +437,10 @@ python server.py
 - **交互**：每级 2 道作文共用选题池；被试进入作文题先选 1 个话题再写作；第二篇作文选题时**自动排除已选话题**（不重复）
 - **实现**：`renderEssay` 拆为"选题阶段 + 写作阶段"；`app.js` 用 `state.essayChosenTopics` 跨题记录 + `quiz-card.dataset.chosen`（在 render 前设置）；`logger.js` 新增 `essay_topic_selected` 事件（导出可分析被试选了哪些话题）；`server.py` `data_keys` 加 `"topics"`；`build_question_banks.py` 重写作文部分；`test_api.py` 断言改为 topics 结构、`test_backend.py` 静态文件列表更新
 - **验证**：三套测试全绿；浏览器端到端（第 16 题 5 话题选题→写作→"已提交，请继续下一题"；第 17 题剩 4 话题排除已选→写作→致谢→完成页）；导出含 2 条 `essay_topic_selected` 事件
+
+### 2026-08-16 — 作文一次选 2 个话题 + 答题分区提示
+- **交互升级**：作文改为**一次性选满 2 个话题**再确定——选题界面突出"两个"（标题/计数 `Selected X / 2`/“请选满 2 个”提示），确定按钮选满 2 个才可用；确定后统一记录 2 条 `essay_topic_selected`（带 `order: 1/2`），第 1 篇写第 1 个话题，第 2 篇**直接写第 2 个**（不再显示选题界面）
+- **前导语润色**：进入作文题显示“接下来是作文题：请选择两个你感兴趣的话题，用中文进行简单的表达。写得越多越好…”（5 语言）
+- **答题分区提示**：进度条上方新增分区标签——客观题显示“一、客观题 / Part 1 · Objective Questions”，作文题显示“二、作文题 / Part 2 · Essay Writing”（5 语言）
+- **实现**：`renderEssay` 多选+确定逻辑（`chosen.length===2` 时第二篇直接写第 2 个）；`app.js` 从 action_log 提取 2 条选题（按 order 排序）存 `state.essayChosenTopics`；`logger.recordEssayTopic` 加 `order`；`index.html` 加 `#quiz-section` 分区标签；CSS 加前导语/计数/选中态/确定按钮/分区标签样式
+- **验证**：英文界面端到端通过（Part 1 客观题→Part 2 作文题→选 Food+Travel→写第 1 篇"Submitted. Continue"→第 2 篇直接写 Travel→致谢→完成页）；导出含 2 条带 `order` 的 `essay_topic_selected`
