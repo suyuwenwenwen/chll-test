@@ -13,35 +13,41 @@
 ThesisProject/
 ├── server.py                          # 后端主程序（Python 纯标准库）
 ├── schema.sql                         # 数据库建表 SQL（SQLite）
-├── seed_data.py                       # 旧版种子数据脚本（已废弃，功能由 server.py 代替）
-├── CONTEXT.md                         # 项目领域文档 & 交互模型规范
+├── wsgi.py                            # PythonAnywhere WSGI 入口
+├── local_config.example.py            # 部署配置模板（local_config.py 被 gitignore）
+├── requirements.txt                   # 依赖（openpyxl）
 ├── data.db                            # SQLite 运行时数据库（自动生成）
 │
 ├── data/
-│   └── questions/                     # 题目数据目录（JSON 文件驱动）
-│       ├── selection_radical/questions.json    # T1 形旁辨析（2 题）
-│       ├── pinyin_input/questions.json         # T2 拼音输入（6 题）
-│       ├── selection_phonetic/questions.json   # T3 模糊音判断（2 题）
-│       ├── selection_context/questions.json    # T4 语境选词（2 题）
-│       ├── selection_graphic/questions.json    # T5 形近字辨识（2 题）
-│       └── essay/questions.json                # T6 小作文（1 题）
+│   └── questions/                     # 题目数据目录（按级别/题型 JSON 驱动）
+│       ├── hsk12/<题型>/questions.json    # HSK 1-2 题库（15 客观题 + 2 作文）
+│       └── hsk34/<题型>/questions.json    # HSK 3-4 题库（15 客观题 + 2 作文）
 │
 ├── static/                            # 前端 SPA（纯 HTML/CSS/JS，零依赖）
-│   ├── index.html                     # 入口 HTML，定义四个屏幕的 DOM 结构
+│   ├── index.html                     # 入口 HTML（语言/欢迎/级别/答题/报告五屏）
 │   ├── css/
 │   │   └── style.css                  # 全局样式（响应式，中国风设计）
-│   ├── i18n.json                      # 静态 UI 多语种翻译文件（zh/en/vi/ja/ko）
 │   └── js/
-│       ├── utils.js                   # 工具函数（DOM、Fisher-Yates、中文检测、API）
+│       ├── utils.js                   # 工具函数（DOM、API、中文检测）
 │       ├── i18n.js                    # 国际化引擎（5 语种动态渲染）
 │       ├── logger.js                  # FlexKeyLogger：击键行为记录器
 │       ├── screen-manager.js          # 屏幕切换 & 注视点过渡
-│       ├── question-engine.js         # 题目渲染引擎（选择题 / 拼音输入 / 作文）
+│       ├── question-engine.js         # 题目渲染引擎（客观题 / 作文选题池）
 │       └── app.js                     # 主控制器（状态管理、流程编排、报告）
 │
+├── tools/
+│   ├── build_question_banks.py        # 题库生成器（JSON 驱动，可整体重构重跑）
+│   ├── compare_logs.py                # iOS/安卓日志对比分析脚本
+│   └── verify_upsert.py               # 题库 UPSERT 回归验证脚本
+│
+├── deprecated/                        # 废弃代码/资源存档
+│   ├── mail_and_admin.py              # 邮件推送 + 管理员下载接口（已弃用）
+│   └── essay-images/                  # 看图写话 3 张图片（已弃用）
+│
 └── tests/
-    ├── test_backend.py                # 后端 API 集成测试（启动服务器、curl 各接口）
-    └── test_api.py                    # 后端 API 单元测试（直接调用 Python 函数）
+    ├── test_api.py                    # API 单元测试（直接调用 server.py 函数）
+    ├── test_backend.py                # HTTP 集成测试（启动服务器、真实请求）
+    └── test_migration.py              # 旧库迁移 + 题库同步验证
 ```
 
 ---
@@ -444,3 +450,8 @@ python server.py
 - **答题分区提示**：进度条上方新增分区标签——客观题显示“一、客观题 / Part 1 · Objective Questions”，作文题显示“二、作文题 / Part 2 · Essay Writing”（5 语言）
 - **实现**：`renderEssay` 多选+确定逻辑（`chosen.length===2` 时第二篇直接写第 2 个）；`app.js` 从 action_log 提取 2 条选题（按 order 排序）存 `state.essayChosenTopics`；`logger.recordEssayTopic` 加 `order`；`index.html` 加 `#quiz-section` 分区标签；CSS 加前导语/计数/选中态/确定按钮/分区标签样式
 - **验证**：英文界面端到端通过（Part 1 客观题→Part 2 作文题→选 Food+Travel→写第 1 篇"Submitted. Continue"→第 2 篇直接写 Travel→致谢→完成页）；导出含 2 条带 `order` 的 `essay_topic_selected`
+
+### 2026-08-16 — 清理废弃文件与死代码
+- **删除文件**：`seed_data.py`（旧版种子数据，`pinyin_to_char` 题型早已废弃）、`static/i18n.json`（未被任何页面引用，文案已全部迁入 `i18n.js`）、`fly.toml`/`Dockerfile`/`.dockerignore`（Render/Fly 弃用残留，未跟踪）、空目录 `static/img/essay/`
+- **清理死代码**：`style.css` 删除看图写话的 `.essay-images/.essay-figure/.essay-img/.essay-step` 样式；`i18n.js` 删除 `essay_step_prefix/essay_step_suffix`（5 语言，作文已改为选题池，不再使用）
+- **更新文档**：`PROJECT_OVERVIEW.md` 文件结构图更新为当前实际结构（hsk12/hsk34 题库、tools/、deprecated/、三套测试）
