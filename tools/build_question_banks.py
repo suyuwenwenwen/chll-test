@@ -7,7 +7,8 @@
 生成后 JSON 即为题库源文件，可直接编辑；如需整体重构再运行本脚本。
 难度分级依据《新版HSK考试大纲》认读字表/词汇表（HSK1-2 与 HSK3-4）。
 每个 question 均含 stimulus_i18n（中文题干在各语言的翻译），前端在中文题干下平实显示。
-每级作文 2 道（两级别共用）：① 看图写话（带 3 张顺序图片）；② 文字作文（故乡主题）。
+每级作文 2 道，两级别共用同一个 5 话题选题池：被试一次选 2 个话题，先写第 1 个、再写第 2 个。
+作文不设答题时限（不限时，鼓励「写得越多越好」）。
 """
 import json
 import os
@@ -768,6 +769,7 @@ def main():
             print(f"[gen] {level}/{qtype}: {len(questions)} questions")
 
         # 作文题：选题池（每级 2 道作文，被试从 ESSAY_TOPICS 中自选 2 个话题写）
+        # 不写 min_chars / max_chars / time_limit_seconds：不设字数和时限，鼓励尽量多写。
         essays = []
         for order in (1, 2):
             essays.append({
@@ -776,10 +778,6 @@ def main():
                 "target_word": "",
                 "images": [],
                 "topics": ESSAY_TOPICS,
-                "min_chars": 0,
-                "max_chars": 500,
-                "time_limit_seconds": 600,
-                "chat_style": True,
             })
         dirpath = os.path.join(OUT, level, "essay")
         os.makedirs(dirpath, exist_ok=True)

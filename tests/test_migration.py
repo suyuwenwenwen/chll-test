@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 """迁移验证：模拟线上旧库（无 level/test_level 列、旧14题、真实数据），
 执行 migrate_schema + sync_questions_to_db，确认旧数据保留、新题库加入。
+
+使用独立临时 DATA_DIR，不会动项目根目录的 data.db。
 """
 import importlib.util
 import os
+import shutil
 import sqlite3
 import sys
+import tempfile
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB = os.path.join(ROOT, "data.db")
+TEST_DIR = tempfile.mkdtemp(prefix="chll_migration_")
+os.environ["DATA_DIR"] = TEST_DIR
+DB = os.path.join(TEST_DIR, "data.db")
 
 # 1) 旧 schema 建库
 old_schema = """
@@ -78,3 +84,5 @@ assert {"legacy", "hsk12", "hsk34"} <= set(dist.keys()), dist
 assert dist["legacy"] == 14 and dist["hsk12"] == 17 and dist["hsk34"] == 17, dist
 assert exp == 1 and "test_level" in cols
 print("✅ 迁移验证通过：旧14题保留为 legacy，新34题已加入，实验数据完好")
+
+shutil.rmtree(TEST_DIR, ignore_errors=True)

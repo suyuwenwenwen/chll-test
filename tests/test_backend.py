@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Test script — run parts from server.py via subprocess (HTTP level)."""
+"""Test script — run parts from server.py via subprocess (HTTP level).
+
+使用独立临时 DATA_DIR 与 5055 端口：不会动项目根目录的 data.db / exports/，
+也不会和本地正在跑的 5000 端口开发服务器冲突。
+"""
 
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import urllib.error
@@ -19,14 +25,19 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
-# Remove old DB
-db_path = os.path.join(ROOT, "data.db")
-if os.path.exists(db_path):
-    os.remove(db_path)
+# 独立临时数据目录（不碰真实 data.db）
+TEST_DIR = tempfile.mkdtemp(prefix="chll_backend_")
+db_path = os.path.join(TEST_DIR, "data.db")
+PORT = 5055
+env = dict(os.environ)
+env["DATA_DIR"] = TEST_DIR
+env["PORT"] = str(PORT)
+env["PYTHONIOENCODING"] = "utf-8"
 
 print("=" * 50)
 print("Testing Backend API")
 print("=" * 50)
+print(f"  temp data dir: {TEST_DIR}")
 
 # Test 1: Start server, check it boots
 print("\n[Test 1] Server startup...")
@@ -34,7 +45,7 @@ print("\n[Test 1] Server startup...")
 proc = subprocess.Popen(
     [sys.executable, "-u", "server.py"],
     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-    text=True, cwd=ROOT
+    text=True, cwd=ROOT, env=env
 )
 time.sleep(2)
 
@@ -45,7 +56,7 @@ try:
 except Exception as e:
     print(f"  (could not read server output: {e})")
 
-base = "http://localhost:5000"
+base = f"http://localhost:{PORT}"
 
 
 def fetch_json(url):
@@ -118,7 +129,8 @@ except Exception as e:
 
 print("\n[Test 5] Static file serving...")
 for path in ["/", "/static/css/style.css", "/static/js/utils.js", "/static/js/app.js",
-             "/static/js/question-engine.js", "/static/js/logger.js", "/static/js/i18n.js"]:
+             "/static/js/question-engine.js", "/static/js/logger.js", "/static/js/i18n.js",
+             "/static/js/auth.js"]:
     try:
         resp = urllib.request.urlopen(f"{base}{path}", timeout=5)
         status = resp.status
@@ -141,7 +153,97 @@ try:
 except Exception as e:
     print(f"  ❌ {e}")
 
+print("\n[Test 7] Method mismatch returns 405...")
+for bad_method, bad_path in [("GET", "/api/submit_trial"), ("POST", "/api/get_tasks")]:
+    try:
+        req = urllib.request.Request(
+            f"{base}{bad_path}",
+            data=b"{}" if bad_method == "POST" else None,
+            headers={"Content-Type": "application/json"},
+            method=bad_method,
+        )
+        urllib.request.urlopen(req, timeout=5)
+        raise SystemExit(f"❌ {bad_method} {bad_path} should be 405")
+    except urllib.error.HTTPError as e:
+        assert e.code == 405, f"{bad_method} {bad_path} returned {e.code}"
+print("  ✅ wrong-method requests return 405")
+
+print("\n[Test 8] Invite-code login over HTTP (Set-Cookie + /api/auth/me)...")
+INVITE = "HTTP2345"
+conn = sqlite3.connect(db_path)
+conn.execute("INSERT INTO users (code, level) VALUES (?, 'hsk12')", (INVITE,))
+conn.commit()
+conn.close()
+
+# 无效码 → 400
+try:
+    bad = urllib.request.Request(
+        f"{base}/api/auth/code",
+        data=json.dumps({"code": "ZZZZ9999"}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    urllib.request.urlopen(bad, timeout=5)
+    raise SystemExit("❌ invalid invite code should be 400")
+except urllib.error.HTTPError as e:
+    assert e.code == 400
+
+# 正确码 → 200 + Set-Cookie
+req = urllib.request.Request(
+    f"{base}/api/auth/code",
+    data=json.dumps({"code": "http-2345", "session_id": "http-sess", "display_name": "HTTP用户"}).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+resp = urllib.request.urlopen(req, timeout=5)
+payload = json.loads(resp.read())
+set_cookie = resp.headers.get("Set-Cookie", "")
+assert payload["status"] == "ok" and payload["linked"] is True
+assert "chll_token=" in set_cookie and "HttpOnly" in set_cookie
+print(f"  ✅ 登录成功，Set-Cookie 含 HttpOnly 会话令牌")
+
+cookie = set_cookie.split(";", 1)[0]
+req = urllib.request.Request(f"{base}/api/auth/me", headers={"Cookie": cookie})
+me = json.loads(urllib.request.urlopen(req, timeout=5).read())
+assert me["user"]["display_name"] == "HTTP用户"
+assert [t["session_id"] for t in me["tests"]] == ["http-sess"]
+
+# 已登录时提交试次 → 自动绑定新会话
+req = urllib.request.Request(
+    f"{base}/api/submit_trial",
+    data=json.dumps({
+        "session_id": "http-sess-2",
+        "question_id": 1,
+        "participant_name": "HTTP用户",
+        "user_language": "zh",
+        "test_level": "hsk12",
+        "action_log": [{"event": "stimulus_onset", "ts": 0}],
+        "is_correct": 1,
+        "duration_ms": 1000,
+    }).encode("utf-8"),
+    headers={"Content-Type": "application/json", "Cookie": cookie},
+    method="POST",
+)
+urllib.request.urlopen(req, timeout=5)
+req = urllib.request.Request(f"{base}/api/auth/me", headers={"Cookie": cookie})
+me = json.loads(urllib.request.urlopen(req, timeout=5).read())
+assert {t["session_id"] for t in me["tests"]} == {"http-sess", "http-sess-2"}
+print("  ✅ 带 Cookie 提交试次会自动绑定到账户")
+
+# 登出 → Cookie 失效
+req = urllib.request.Request(f"{base}/api/auth/logout", data=b"{}",
+                            headers={"Content-Type": "application/json", "Cookie": cookie}, method="POST")
+urllib.request.urlopen(req, timeout=5)
+try:
+    req = urllib.request.Request(f"{base}/api/auth/me", headers={"Cookie": cookie})
+    urllib.request.urlopen(req, timeout=5)
+    raise SystemExit("❌ old cookie should be invalid after logout")
+except urllib.error.HTTPError as e:
+    assert e.code == 401
+print("  ✅ 登出后旧 Cookie 返回 401")
+
 # Cleanup
 proc.terminate()
 proc.wait()
+shutil.rmtree(TEST_DIR, ignore_errors=True)
 print("\n🎉 Backend tests complete!")

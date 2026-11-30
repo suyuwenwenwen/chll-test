@@ -10,6 +10,30 @@ window.CHLL = window.CHLL || {};
   const $ = NS.$;
   const i18n = NS.i18n;
 
+  // 「请先作答」提示的定时器（切换题目时清理）
+  let needAnswerTimer = null;
+
+  function flashNeedAnswer() {
+    const hint = $('confirm-hint');
+    if (!hint) return;
+    const wasShown = hint.classList.contains('show');
+    hint.textContent = i18n.t('need_answer');
+    hint.classList.add('show', 'warn');
+    clearTimeout(needAnswerTimer);
+    needAnswerTimer = setTimeout(() => {
+      hint.textContent = i18n.t('confirm_hint');
+      hint.classList.remove('warn');
+      if (!wasShown) hint.classList.remove('show');
+    }, 2200);
+  }
+
+  function clearNeedAnswerTimer() {
+    clearTimeout(needAnswerTimer);
+    needAnswerTimer = null;
+    const hint = $('confirm-hint');
+    if (hint) hint.classList.remove('warn');
+  }
+
   // ── Stimulus translation ────────────────────────────────
   // 在中文题干下方追加对应语言的翻译（与中文同等形式，平实显示不强调）。
   function renderStimulusTranslation(q, contextEl) {
@@ -213,6 +237,13 @@ window.CHLL = window.CHLL || {};
   function submitTypingAnswer(q) {
     const ta = $('typing-area');
     const userText = ta.value.trim();
+
+    // 守卫：空答案不提交（否则会落一条零内容试次并被记为答错）
+    if (!userText) {
+      flashNeedAnswer();
+      return;
+    }
+
     const target = q.target_word;
     const isCorrect = userText === target;
 
@@ -385,37 +416,9 @@ window.CHLL = window.CHLL || {};
     ta.style.minHeight = '160px';
     ta.focus();
 
-    // Essay info bar（计时上限来自题目级 time_limit_seconds）
-    const data = q.data_json || {};
-    showEssayInfo(data);
+    // Essay info bar（只显示字数；不设答题时限，被试按自己的节奏写）
+    showEssayInfo();
     updateEssayWordCount();
-
-    // Timer
-    const timeLimit = data.time_limit_seconds || 480;
-    let timeLeft = timeLimit;
-    let timerInterval = null;
-
-    const updateTimer = () => {
-      const mins = Math.floor(timeLeft / 60);
-      const secs = timeLeft % 60;
-      const timerEl = $('essay-timer');
-      timerEl.textContent = mins + ':' + String(secs).padStart(2, '0');
-      if (timeLeft <= 60) {
-        timerEl.classList.add('urgent');
-      }
-    };
-
-    const startTimer = () => {
-      updateTimer();
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        updateTimer();
-        if (timeLeft <= 0) {
-          clearInterval(timerInterval);
-          submitEssay(q);
-        }
-      }, 1000);
-    };
 
     // Word count (replace any leftover handler)
     if (ta._wordCountHandler) {
@@ -429,16 +432,12 @@ window.CHLL = window.CHLL || {};
     confirmBtn.textContent = i18n.t('essay_submit');
     confirmBtn.classList.add('show');
     confirmBtn.style.display = '';
-    confirmBtn.onclick = () => {
-      clearInterval(timerInterval);
-      submitEssay(q);
-    };
+    confirmBtn.onclick = () => submitEssay(q);
 
     // Ctrl+Enter
     const onCtrlEnter = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        clearInterval(timerInterval);
         submitEssay(q);
       }
     };
@@ -448,21 +447,16 @@ window.CHLL = window.CHLL || {};
     // Attach logger
     NS.Logger.detach();
     NS.Logger.attachTyping(ta);
-
-    startTimer();
-
-    // Store cleanup refs
-    ta._essayTimer = timerInterval;
-    ta._essayData = data;
   }
 
-  function showEssayInfo(data) {
+  function showEssayInfo() {
     const info = document.createElement('div');
     info.className = 'essay-info';
-    info.innerHTML = `
-      <span class="essay-word-count" id="essay-word-count">0 ${i18n.t('essay_chars')}</span>
-      <span class="essay-timer" id="essay-timer"></span>
-    `;
+    const count = document.createElement('span');
+    count.className = 'essay-word-count';
+    count.id = 'essay-word-count';
+    count.textContent = '0 ' + i18n.t('essay_chars');
+    info.appendChild(count);
     const container = $('essay-info-container');
     container.innerHTML = '';
     container.appendChild(info);
@@ -481,6 +475,12 @@ window.CHLL = window.CHLL || {};
     const ta = $('typing-area');
     const userText = ta.value.trim();
 
+    // 守卫：空作文不提交（否则会落一条空试次，且无法用于分析）
+    if (!userText) {
+      flashNeedAnswer();
+      return;
+    }
+
     // Record the final commit
     NS.Logger.recordCommit(userText, null, '');
 
@@ -493,9 +493,6 @@ window.CHLL = window.CHLL || {};
     // Cleanup
     if (ta._ctrlEnterHandler) {
       document.removeEventListener('keydown', ta._ctrlEnterHandler);
-    }
-    if (ta._essayTimer) {
-      clearInterval(ta._essayTimer);
     }
     NS.Logger.detach();
 
@@ -617,15 +614,13 @@ window.CHLL = window.CHLL || {};
     /** Cleanup everything for current question */
     cleanup: () => {
       cleanupSelection();
+      clearNeedAnswerTimer();
       NS.Logger.detach();
       // Remove keyboard listeners attached to document
       const ta = $('typing-area');
       if (ta) {
         if (ta._ctrlEnterHandler) {
           document.removeEventListener('keydown', ta._ctrlEnterHandler);
-        }
-        if (ta._essayTimer) {
-          clearInterval(ta._essayTimer);
         }
         if (ta._charTrackerHandler) {
           ta.removeEventListener('input', ta._charTrackerHandler);
@@ -669,7 +664,8 @@ window.CHLL = window.CHLL || {};
     NS.hide('essay-info-container');
     NS.hide('btn-confirm-choice');
     NS.hide('btn-confirm-choice-typing');
-    $('confirm-hint').classList.remove('show');
+    $('confirm-hint').classList.remove('show', 'warn');
+    $('confirm-hint').textContent = i18n.t('confirm_hint');
     $('stim-context').textContent = '';
     $('stim-context').style.display = 'none';
     $('stim-prompt').textContent = '';

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """PythonAnywhere WSGI 入口 — 复用 server.py 的路由/静态/导出逻辑。
 
 部署步骤（PythonAnywhere）：
@@ -37,9 +37,24 @@ except ImportError:
 
 import server
 
-# 首次运行建表；旧库补列；题库缺失级别时写入固定题目（不会清空已收集数据）
-if not os.path.exists(server.DB_PATH):
-    server.init_db()
+# ── 状态行（PEP 3333 要求 "code reason" 形式，错误码不能也写 OK） ──
+REASON = {
+    200: "OK",
+    201: "Created",
+    204: "No Content",
+    400: "Bad Request",
+    403: "Forbidden",
+    404: "Not Found",
+    405: "Method Not Allowed",
+    500: "Internal Server Error",
+}
+
+
+def _status_line(code):
+    return "%d %s" % (code, REASON.get(code, "OK"))
+
+# 首次运行建表；旧库补列与后加的 account 表（全部 IF NOT EXISTS，可重复执行）
+server.init_db()
 server.migrate_schema()
 server.sync_questions_to_db()
 
@@ -48,6 +63,14 @@ def application(environ, start_response):
     method = environ.get("REQUEST_METHOD", "GET")
     path = environ.get("PATH_INFO", "/")
     query = environ.get("QUERY_STRING", "")
+
+    # 请求上下文：限流按 IP、Cookie 找登录态、https 时 Cookie 加 Secure
+    server.set_request_context(
+        ip=environ.get("REMOTE_ADDR", ""),
+        scheme=environ.get("wsgi.url_scheme", "http"),
+        cookie=environ.get("HTTP_COOKIE", ""),
+        user_agent=environ.get("HTTP_USER_AGENT", ""),
+    )
 
     body = {}
     if method == "POST":
@@ -63,7 +86,12 @@ def application(environ, start_response):
         qs = parse_qs(query)
         body = {k: (v[0] if len(v) == 1 else v) for k, v in qs.items()}
 
-    status, payload = server.route(method, path, body)
+    result = server.route(method, path, body)
+    if len(result) == 3:
+        status, payload, extra_headers = result
+    else:
+        status, payload = result
+        extra_headers = []
 
     if isinstance(payload, tuple):
         content_type, data = payload
@@ -78,13 +106,16 @@ def application(environ, start_response):
         ]
         if filename:
             headers.append(("Content-Disposition", 'attachment; filename="%s"' % filename))
-        start_response("%d OK" % status, headers)
+        headers.extend(extra_headers)
+        start_response(_status_line(status), headers)
         return [data]
 
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    start_response("%d OK" % status, [
+    headers = [
         ("Content-Type", "application/json; charset=utf-8"),
         ("Content-Length", str(len(data))),
         ("Access-Control-Allow-Origin", "*"),
-    ])
+    ]
+    headers.extend(extra_headers)
+    start_response(_status_line(status), headers)
     return [data]

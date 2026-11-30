@@ -45,21 +45,26 @@ ThesisProject/
 │       └── hsk34/<题型>/questions.json    # HSK 3-4 题库（15 客观题 + 2 作文）
 │
 ├── static/                            # 前端 SPA（纯 HTML/CSS/JS，零依赖）
-│   ├── index.html                     # 入口 HTML（语言/欢迎/级别/答题/报告五屏）
+│   ├── index.html                     # 入口 HTML（语言/登录/欢迎/级别/答题/答谢/账户）
 │   ├── css/
 │   │   └── style.css                  # 全局样式（响应式，中国风设计）
 │   └── js/
 │       ├── utils.js                   # 工具函数（DOM、API、中文检测）
 │       ├── i18n.js                    # 国际化引擎（5 语种动态渲染）
+│       ├── auth.js                    # 邀请码登录 / 账户状态
 │       ├── logger.js                  # FlexKeyLogger：击键行为记录器
-│       ├── screen-manager.js          # 屏幕切换 & 注视点过渡
+│       ├── screen-manager.js          # 屏幕切换
 │       ├── question-engine.js         # 题目渲染引擎（客观题 / 作文选题池）
-│       └── app.js                     # 主控制器（状态管理、流程编排、报告）
+│       └── app.js                     # 主控制器（状态管理、流程编排、答谢页）
 │
 ├── tools/
 │   ├── build_question_banks.py        # 题库生成器（JSON 驱动，可整体重构重跑）
 │   ├── compare_logs.py                # iOS/安卓日志对比分析脚本
+│   ├── make_invite_codes.py           # 邀请码（账户）生成 / 查看 / 删除
 │   └── verify_upsert.py               # 题库 UPSERT 回归验证脚本
+│
+├── docs/
+│   └── account-practice-plan.md       # 账户系统 + 个性化练习 框架规划（账户已实现，练习待做）
 │
 ├── deprecated/                        # 废弃代码/资源存档
 │   ├── mail_and_admin.py              # 邮件推送 + 管理员下载接口（已弃用）
@@ -68,7 +73,9 @@ ThesisProject/
 └── tests/
     ├── test_api.py                    # API 单元测试（直接调用 server.py 函数）
     ├── test_backend.py                # HTTP 集成测试（启动服务器、真实请求）
-    └── test_migration.py              # 旧库迁移 + 题库同步验证
+    ├── test_auth.py                   # 邀请码账户测试（登录/绑定/限流/登出）
+    ├── test_migration.py              # 旧库迁移 + 题库同步验证
+    └── test_frontend_flow.js          # 前端流程冒烟测试（Node + 最小 DOM 桩）
 ```
 
 ---
@@ -112,9 +119,10 @@ ThesisProject/
 | **纯标准库后端** | 零外部依赖，仅用 `http.server` + `sqlite3` + `json` |
 | **JSON 文件驱动题目** | 题目存于 `data/questions/<type>/questions.json`，启动时自动同步到数据库 |
 | **题后批量提交** | 打字期间前端纯离线（零网络 I/O），选字完成后一次性 POST actionLog |
-| **`performance.now()` 计时** | 毫秒级精度打时间戳，不受网络抖动污染 |
-| **SPA 四屏架构** | 语言选择 → 欢迎页 → 答题页 → 诊断报告（单页应用，无刷新） |
-| **题间注视点十字** | 500ms 十字注视点过渡，消除视觉残留 |
+| **`performance.now()` 计时** | 毫秒级精度打时间戳，不受网络抖动污染；`duration_ms` 取**作答事件**时刻（不含看反馈时间） |
+| **SPA 多屏架构** | 语言选择 → 邀请码登录 → 欢迎页 → 级别选择 → 答题页 → 答谢页 / 我的账户（单页应用，无刷新） |
+| **题间过渡** | 作答后显示对错反馈，点「下一题」直接进入下一题（无注视点遮罩） |
+| **邀请码即账号** | 被试只输入 8 位邀请码即可登录，无密码、无注册；登录态用 HttpOnly Cookie 会话维持 |
 
 ---
 
@@ -134,7 +142,7 @@ ThesisProject/
 | T3 | `selection_phonetic` | 模糊音判断 | 四选一选择题 | 平翘舌/前后鼻音/声调辨别 |
 | T4 | `selection_context` | 语境选词 | 四选一选择题 | 同音字语境辨析（的/地/得） |
 | T5 | `selection_graphic` | 形近字辨识 | 四选一选择题 | 形近字视觉辨别（买/卖、银/很） |
-| T6 | `essay` | 小作文 | 键盘自由打字 | 综合输出能力（含倒计时、字数统计） |
+| T6 | `essay` | 小作文 | 选题（5 选 2）+ 键盘自由打字 | 综合输出能力（两篇；不限时、无字数下限） |
 
 ### 3. 选择题交互
 - 选项 Fisher-Yates 随机打乱（A/B/C/D 标签固定）
@@ -149,11 +157,11 @@ ThesisProject/
 - Ctrl+Enter 或按钮确认提交
 
 ### 5. 小作文（T6）
-- 多语种场景描述 + 提示词
+- **选题池**：每级 2 道作文，共用 5 个开放话题（🌤️我的周末 / 🍜我最喜欢的食物 / 👨‍👩‍👧我的家人 / 🐶如果我能养一只宠物 / ✈️我最想去的地方）；被试一次选满 2 个再确定，第 1 篇写第 1 个、第 2 篇直接写第 2 个
+- 多语种标题/场景/引导语 + 提示词（各语言提示词均含中文对应，如 `周末(weekend)`）
+- **不设答题时限、不设字数下限**：被试按自己的节奏写，鼓励「写得越多越好」
 - 实时字数统计（仅统计中文字符）
-- 倒计时器（默认 480 秒 / 8 分钟）
-- 最少 30 字要求
-- Ctrl+Enter 或按钮提交
+- 空作文不允许提交（提示「请先作答再继续」）；Ctrl+Enter 或按钮提交
 
 ### 6. 行为记录（FlexKeyLogger）
 记录每种事件，附带相对 `stimulus_onset` 的毫秒时间戳：
@@ -179,15 +187,23 @@ ThesisProject/
 - **Type D**：整词重打（一次删除 ≥ 2 字符）
 - **Type E**：光标跳跃修正（光标跳到之前位置）
 
-### 8. 诊断报告
-- 正确率百分比（选择题/打字题合计，不含作文）
-- 按题号逐题详情（题型、目标字、用户答案、总用时）
-- 错因分布柱状图（Type A/B/C/D/E 统计）
+### 8. 结束页
+- 不展示分数（避免对被试产生反馈效应），只显示所选语言的答谢语
+- 实验数据在最后一题提交时自动导出为 Excel（`exports/`）
 
 ### 9. 题间过渡
-- 确认提交 → 显示逐字正误反馈
-- 点击「下一题」→ 500ms 十字注视点过渡
-- 注视点消失 → 下一题刺激呈现
+- 确认提交 → 显示逐字正误反馈（作文不显示对错）
+- 点击「下一题」→ 直接进入下一题
+- 未作答时点「下一题」无效；题目刚出现的 350ms 内忽略点击（防止连点误提交下一题）
+
+### 10. 账户（邀请码登录）
+- **邀请码即账号**：8 位邀请码（去掉易混的 I/O/0/1），由研究者用 `tools/make_invite_codes.py` 批量生成后发放
+- **无密码、无注册**：被试只输入邀请码即可登录；输入时自动大写并忽略空格/连字符
+- **三种入口**：语言页「已有邀请码？进入练习」、欢迎页姓名下方「邀请码（选填）」、答谢页「用邀请码开通」
+- **绑定正式测试**：登录时带 `session_id` 即绑定；已登录状态下提交新的测试会自动绑定（支持前测/后测）
+- **我的账户页**：显示昵称（可修改）、已绑定测试列表（级别 / 完成题数 / 答对数 / 日期）
+- **安全**：Cookie 会话（HttpOnly + SameSite=Lax，HTTPS 下加 Secure，90 天），库里只存 token 的 sha256；同一 IP 连续失败 10 次锁 10 分钟
+- 练习功能（按测试弱项定制）为下一阶段，见 `docs/account-practice-plan.md`
 
 ---
 
@@ -212,16 +228,26 @@ GET  /api/session/init      → { session_id: "uuid" }
 POST /api/submit_trial      → { status: "ok" }
      Body: { session_id, question_id, user_language,
              participant_name, action_log, is_correct, duration_ms }
+
+# 账户（邀请码）
+POST /api/auth/code         → 邀请码登录 { code, session_id?, display_name? } → Set-Cookie
+GET  /api/auth/me           → { user, tests }（未登录 401）
+POST /api/auth/logout       → 清除会话 Cookie
+POST /api/auth/link         → { session_id } 绑定一场测试（前测/后测）
+POST /api/auth/profile      → { display_name } 修改昵称
 ```
 
 **数据库表：**
-- `questions`：id, question_type, target_word, stimulus_context, prompt_i18n (JSON), data_json (JSON), order_idx
+- `questions`：id, question_type, target_word, stimulus_context, prompt_i18n (JSON), data_json (JSON), order_idx, level
 - `experiment_data`：id, session_id, question_id, user_language, participant_name, action_log (JSON), is_correct, duration_ms, submitted_at
+- `users`：id, code(邀请码), display_name, level, role, created_at, activated_at, last_login_at
+- `user_test_links`：user_id, session_id, linked_at（账户 ↔ 正式测试，支持前测/后测）
+- `auth_sessions`：token_hash, user_id, created_at, expires_at, user_agent
 
 **题目同步逻辑：**
-- 启动时从 `data/questions/<type>/questions.json` 读取全部题目
-- 清空旧数据后重新 upsert 到 `questions` 表
-- 获取任务时按 `QUESTION_TYPES` 定义顺序返回，同题型内随机打乱（essay 除外）
+- 启动时从 `data/questions/<level>/<type>/questions.json` 读取全部题目
+- 按 `(level, order_idx)` UPSERT 到数据库（题目 id 不变，旧实验数据引用不破）
+- `init_db()` 使用 `CREATE TABLE IF NOT EXISTS`，每次启动都会补齐后加的表（账户三张表）
 
 ### 前端（原生 JS，零框架依赖）
 
@@ -248,19 +274,22 @@ POST /api/submit_trial      → { status: "ok" }
 | `screen-manager.js` | `show(id)` | 切换可见屏幕（.active class 控制） |
 | | `fixation(ms, callback, hintKey)` | 注视点遮罩层显示/隐藏 |
 | | `fixationAsync(ms, hintKey)` | Promise 版本注视点 |
-| `question-engine.js` | `render(q, onComplete)` | 根据 `question_type` 分派渲染 |
-| | `renderSelection(q)` | 渲染四选一选择题（打乱选项、按钮绑定、Enter 确认） |
-| | `renderPinyinInput(q)` | 渲染拼音打字题（拼音显示、打字区、汉字追踪器） |
-| | `renderEssay(q, onComplete)` | 渲染作文题（场景、提示词、倒计时、字数统计） |
+| `question-engine.js` | `render(q)` | 根据 `question_type` 分派渲染 |
+| | `renderSelection(q)` | 渲染四选一选择题（A/B/C/D 固定标签、按钮绑定、Enter 确认） |
+| | `renderPinyinInput(q)` | 渲染拼音打字题（拼音显示、打字区、汉字追踪器）；空输入不提交 |
+| | `renderEssay(q)` | 作文选题阶段：多选 2 个话题 + 确定 |
+| | `startEssayWriting(q, topic, ctx)` | 写作阶段：场景/提示词/字数统计（不限时） |
+| | `submitEssay(q)` / `submitTypingAnswer(q)` | 提交当前打字/作文答案（空答案拦截） |
 | | `showFeedbackSingle(...)` | 显示单题对错反馈面板 |
 | | `updateCharTracker(value, target)` | 实时更新汉字正确/错误状态 |
-| | `cleanup()` | 清理上一题的状态（事件绑定、定时器、DOM 状态） |
-| `app.js` | `init()` | 应用初始化（加载任务→初始化 session→构建语言选择页） |
+| | `cleanup()` | 清理上一题的状态（事件绑定、DOM 状态） |
+| `app.js` | `init()` | 应用初始化（初始化 session → 构建语言选择页 → 后台补交离线数据） |
 | | `buildLangScreen()` | 构建语言选择页面 |
+| | `loadTasksForLevel(level)` | 选级别后拉取对应题库 |
 | | `startQuiz()` / `showCurrentQuestion()` | 开始/展示当前题目 |
-| | `submitAndAdvance(q)` | 提交行为数据到后端并推进到下一题 |
-| | `showReport()` | 生成诊断报告（正确率、逐题详情、错因分布） |
-| | `buildTagReport()` | 统计 Type A-E 修改标记并渲染柱状图 |
+| | `submitAndAdvance(q)` | 校验已作答 → 提交行为数据 → 推进到下一题；`duration_ms` 取作答事件时刻 |
+| | `findAnswerEvent(log)` | 取 `select_option`/`commit` 作为作答时刻 |
+| | `showReport()` | 显示答谢页（不展示分数） |
 
 ### CSS 设计
 
@@ -283,14 +312,23 @@ POST /api/submit_trial      → { status: "ok" }
 
 | 测试文件 | 内容 |
 |----------|------|
-| `tests/test_api.py` | 单元测试——直接导入 server.py 调用函数，验证：init_db、load_questions（各题型数量）、sync_questions_to_db、api_get_tasks、api_session_init、api_submit_trial、错误处理（缺字段、无效 action_log） |
-| `tests/test_backend.py` | 集成测试——启动 HTTP 服务器，通过 `urllib.request` 发起真实 HTTP 请求，验证：GET /api/get_tasks、GET /api/session/init、POST /api/submit_trial、静态文件服务（HTML/CSS/JS）、数据库完整性 |
+| `tests/test_api.py` | 单元测试——直接导入 server.py 调用函数，验证：init_db、load_questions（各题型数量）、sync_questions_to_db、api_get_tasks、api_session_init、api_submit_trial（含重复提交幂等）、错误处理（缺字段、无效 action_log）、Excel 导出（不出现超长单元格） |
+| `tests/test_backend.py` | 集成测试——启动 HTTP 服务器，通过 `urllib.request` 发起真实 HTTP 请求，验证：GET /api/get_tasks、GET /api/session/init、POST /api/submit_trial、静态文件服务、数据库完整性、错误方法返回 405、邀请码登录（Set-Cookie / 自动绑定 / 登出失效） |
+| `tests/test_auth.py` | 邀请码账户测试——无效码、大小写/连字符规范化、登录下发 Cookie、`/api/auth/me`、绑定与自动绑定、幂等、改昵称、登出、登录限流（429）、删除账户 |
+| `tests/test_migration.py` | 旧库迁移 + 题库同步验证 |
+| `tests/test_frontend_flow.js` | 前端流程冒烟测试（零依赖 Node）——用最小 DOM 桩跑完 17 题，验证：未作答不能推进、空输入不能提交、连点不误提交、`duration_ms` 等于作答时刻、作文两篇选题逻辑、答谢页开通账户 → 账户页 → 登出 |
+
+> 所有测试脚本都使用独立的临时 `DATA_DIR`，**不会**改动项目根目录的 `data.db` 与 `exports/`，并在结束时清理临时目录。
 
 运行方式：
 ```bash
 cd ThesisProject
-python tests/test_api.py      # 单元测试（无需启动服务器）
-python tests/test_backend.py  # 集成测试（自动启动/停止服务器）
+python tests/test_api.py         # 单元测试（无需启动服务器）
+python tests/test_backend.py     # 集成测试（自动启动/停止服务器，端口 5055）
+python tests/test_auth.py        # 邀请码账户测试
+python tests/test_migration.py   # 迁移验证
+python tools/verify_upsert.py    # UPSERT 回归验证
+node tests/test_frontend_flow.js # 前端流程冒烟测试
 ```
 
 ---
@@ -298,7 +336,7 @@ python tests/test_backend.py  # 集成测试（自动启动/停止服务器）
 ## 🚀 启动方式
 
 ```bash
-cd /home/suyuwenwenwen/ThesisProject
+cd /home/suyuwenwenwen/chll-test
 python server.py
 ```
 
@@ -315,13 +353,13 @@ python server.py
 
 | 题型 | 数量 |
 |------|------|
-| T1 形旁辨析 | 2 |
-| T2 拼音输入 | 6 |
-| T3 模糊音判断 | 2 |
-| T4 语境选词 | 2 |
-| T5 形近字辨识 | 2 |
-| T6 小作文 | 1 |
-| **合计** | **15 题** |
+| T1 形旁辨析 | 3 |
+| T2 拼音输入 | 3 |
+| T3 模糊音判断 | 3 |
+| T4 语境选词 | 3 |
+| T5 形近字辨识 | 3 |
+| T6 小作文（5 选 2 选题池） | 2 |
+| **合计** | **17 题** |
 
 ---
 
@@ -479,3 +517,66 @@ python server.py
 
 ### 2026-08-16 — 部署指南置顶
 - 在 `PROJECT_OVERVIEW.md` 最顶部新增「🚀 部署指南（置顶）」区块：`git pull` → Web 页 Reload，含无需配置说明、UPSERT 自动同步说明、验证步骤与常规流程
+
+### 2026-11-30 — 数据有效性修复 + 取消作文时限 + 测试隔离
+**A. 反应时口径修正（P0）**
+- `duration_ms` 原先取「刺激呈现 → 点下一题」，把看对错反馈的时间也算进去（真实手机数据中位数偏大 211ms、最大 17s）
+- 改为取**作答事件时刻**：选择题 `select_option`、打字/作文 `commit`（`app.js` `findAnswerEvent`）
+
+**B. 零内容试次（P0）**
+- 历史导出中 215 条试次有 55 条没有任何作答事件；2026-08-16 的 4 场真实走查每场 3 条，且 3 道拼音题全被空提交记为答错
+- 新增三重守卫：① 没有作答事件时点「下一题」不推进；② 拼音/作文空输入不提交并提示「请先作答再继续」；③ 题目渲染后 350ms 内忽略「下一题」点击（防连点误提交下一题）
+
+**C. 作文取消时限（按导师/用户意见）**
+- 删除倒计时器、`time_limit_seconds` 自动交卷逻辑与相关样式；作文只显示字数，不限时、无字数下限
+- 欢迎页删除「约 8 分钟」等时间提示（5 语言），改为「请按自己的节奏作答，不用着急」
+- 保留「写得越多越好」引导（指导老师建议）
+- 欢迎页文案同步为「选择题 + 拼音输入 + 从话题中选两个写一写」，不再提看图写话
+
+**D. 导出与后端健壮性**
+- `session_summary` 不再写整段 `action_log_json`：Excel 单元格上限 32767 字符，长作文日志会被 openpyxl 静默截断成非法 JSON；完整事件仍在 `action_log_detail` 表
+- `api_submit_trial` 按 `(session_id, question_id)` 幂等去重：网络重试/本地补交不再产生重复试次
+- 路径存在但方法不对返回 405（原先落到静态文件 404）；`wsgi.py` 状态行改为 `code + 正确 reason`
+- `data_keys` 精简：移除 `min_chars/max_chars/time_limit_seconds/chat_style/scenario_i18n/hints_i18n`
+
+**E. 测试隔离与新增测试（P1）**
+- `tests/test_api.py`、`test_backend.py`、`test_migration.py`、`tools/verify_upsert.py` 统一改用临时 `DATA_DIR`，**不再删除项目根目录的 `data.db`**
+- 新增 `tests/test_frontend_flow.js`：零依赖 Node + 最小 DOM 桩跑完 17 题，回归以上守卫、`duration_ms` 口径、作文两篇选题逻辑
+- 新增断言：重复提交幂等、导出无超长单元格、错误方法 405
+
+**F. 死代码清理**
+- i18n 删除 23 个不再使用的键（诊断报告、看图写话、计时、旧提示语等）并新增 `need_answer`
+- `utils.js` 删除 11 个无调用函数；CSS 删除注视点、报告详情、错因柱状图、`.essay-timer` 等样式；移除注视点遮罩 DOM 与 `ScreenManager.fixation*`
+- `build_question_banks.py` 的作文定义与 docstring 同步（不再生成时限/字数/图片字段）
+
+**G. 说明（数据安全）**
+- 本次修复过程中，因旧版 `tests/test_api.py` 会 `os.remove(data.db)`，本地 `data.db` 被重置过一次；线上 PythonAnywhere 库未受影响，本地历史 QA 数据在 `exports/` 中均有完整会话导出。现已通过临时 `DATA_DIR` 从根上消除该风险
+
+### 2026-11-30 — 账户系统（邀请码登录 + 绑定正式测试）
+**A. 登录方式：邀请码即账号**
+- 新增 `users` 表：8 位邀请码（字符集去掉 I/O/0/1）、昵称、级别、角色；**无密码、无注册**
+- 新增 `tools/make_invite_codes.py`：研究者批量发码 / 查看使用状态 / 删除账户
+- 输入规范化：自动大写并忽略空格与连字符（`abcd-2345` = `ABCD2345`）
+- 登录限流：同一 IP 连续失败 10 次锁定 10 分钟（`429`）
+
+**B. 会话与安全**
+- 新增 `auth_sessions` 表：Cookie 放随机 token，库里只存其 sha256；HttpOnly + SameSite=Lax，HTTPS 下加 Secure，有效期 90 天
+- `wsgi.py` / `server.py` 支持透传 `Set-Cookie`（`route()` 现在可返回 `(status, payload, headers)`）
+- 路由新增 `/api/auth/code|me|logout|link|profile`
+
+**C. 绑定正式测试**
+- 新增 `user_test_links` 表（多对多，支持前测/后测）与 `experiment_data` **无任何改动**
+- 三种入口：语言页「已有邀请码？进入练习」、欢迎页姓名下方「邀请码（选填）」、答谢页「用邀请码开通」
+- 已登录状态下提交试次会自动把该 `session_id` 绑定到账户
+- 删除账户时清理会话与绑定，但**保留正式测试数据**（论文数据不受影响）
+
+**D. 前端**
+- 新增 `static/js/auth.js`、`scr-login`（输入邀请码）、`scr-account`（昵称可改、测试记录列表、退出登录）
+- 答谢页新增「用邀请码开通」区块，开通成功后可直接进入账户页
+- i18n 新增 27 个键 × 5 语言（登录/账户/开通）
+
+**E. 验证**
+- `tests/test_auth.py` 11 项全绿（含限流、幂等、登出失效、删除账户）
+- `tests/test_backend.py` 新增 HTTP 级验证（Set-Cookie、自动绑定、登出 401）
+- `tests/test_frontend_flow.js` 扩展：答谢页开通 → 账户页 → 登出
+- 旧库迁移验证：`init_db()` 改为每次启动都执行（全部 `CREATE TABLE IF NOT EXISTS`），旧库自动补齐三张账户表，已有题目与实验数据不变

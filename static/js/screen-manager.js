@@ -7,7 +7,7 @@ window.CHLL = window.CHLL || {};
 (function (NS) {
   'use strict';
 
-  const SCREENS = ['scr-lang', 'scr-welcome', 'scr-level', 'scr-quiz', 'scr-report'];
+  const SCREENS = ['scr-lang', 'scr-login', 'scr-welcome', 'scr-level', 'scr-quiz', 'scr-report', 'scr-account'];
   let currentScreen = null;
 
   NS.ScreenManager = {
@@ -28,36 +28,5 @@ window.CHLL = window.CHLL || {};
 
     /** Get current active screen id */
     current: () => currentScreen,
-
-    /** Show fixation cross for duration ms, then call callback */
-    fixation: (durationMs, callback, hintKey) => {
-      const overlay = NS.$('fix-overlay');
-      const hint = NS.$('fix-hint');
-      if (hintKey) hint.textContent = NS.i18n.t(hintKey);
-
-      overlay.classList.add('on');
-
-      if (durationMs > 0) {
-        setTimeout(() => {
-          overlay.classList.remove('on');
-          if (callback) callback();
-        }, durationMs);
-      }
-    },
-
-    /** Show fixation, hide it after callback returns */
-    fixationAsync: (durationMs, hintKey) => {
-      return new Promise((resolve) => {
-        const overlay = NS.$('fix-overlay');
-        const hint = NS.$('fix-hint');
-        if (hintKey) hint.textContent = NS.i18n.t(hintKey);
-
-        overlay.classList.add('on');
-        setTimeout(() => {
-          overlay.classList.remove('on');
-          resolve();
-        }, durationMs);
-      });
-    },
   };
 })(window.CHLL);

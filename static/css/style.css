@@ -521,14 +521,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   text-align: left;
 }
 
-.blank-slot {
-  display: inline-block;
-  min-width: 60px;
-  margin: 0 6px;
-  border-bottom: 3px solid var(--gold);
-  color: transparent;
-}
-
 /* ── Choice Engine (Selection Questions) ──────────────── */
 .choices-grid {
   display: flex;
@@ -640,10 +632,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   box-shadow: 0 0 0 3px var(--gold-light);
 }
 
-.typing-area.hint-text {
-  color: #b5a98f;
-}
-
 .confirm-hint {
   text-align: center;
   font-size: 13px;
@@ -653,6 +641,11 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
 }
 
 .confirm-hint.show { display: block; }
+
+.confirm-hint.warn {
+  color: var(--red);
+  font-weight: 600;
+}
 
 /* ── Character Tracker ─────────────────────────────────── */
 .chars-tracker {
@@ -742,25 +735,15 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   flex-shrink: 0;
 }
 
-.fb-tag {
-  font-size: 13px;
-  color: #8c857a;
-  flex: 1;
-}
-
 /* ── Essay-specific ────────────────────────────────────── */
 .essay-info {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   margin: 8px 0;
   font-size: 14px;
   color: #8c857a;
 }
-
-.essay-timer { font-family: var(--font-mono); }
-
-.essay-timer.urgent { color: var(--red); font-weight: 700; }
 
 .essay-word-count { font-family: var(--font-mono); }
 
@@ -790,12 +773,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   font-weight: 700;
   color: var(--red);
   margin: 6px 0 4px;
-}
-
-.essay-topic-sub {
-  font-size: 14px;
-  color: #8c857a;
-  margin-bottom: 10px;
 }
 
 .essay-topics {
@@ -842,12 +819,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   font-size: 16px;
   font-weight: 700;
   color: #4a4438;
-}
-
-.essay-topic-empty {
-  color: #8c857a;
-  font-size: 14px;
-  padding: 10px 4px;
 }
 
 /* 答题页分区提示（一、客观题 / 二、作文题） */
@@ -917,39 +888,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   box-shadow: none;
 }
 
-/* ── Fixation Overlay ──────────────────────────────────── */
-.fixation-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: #fdfaf3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s;
-}
-
-.fixation-overlay.on {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.fixation-plus {
-  font-size: 56px;
-  color: var(--ink);
-  user-select: none;
-  font-weight: 300;
-}
-
-.fixation-hint {
-  font-size: 16px;
-  color: #8c857a;
-  margin-top: 20px;
-}
-
 /* ── Report Screen（只显示答谢语） ─────────────────────── */
 .report-card {
   text-align: center;
@@ -976,124 +914,147 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   margin: 0 auto;
 }
 
-.report-section {
-  margin: 20px 0;
+/* ── Account / Invite code ─────────────────────────────── */
+.link-btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: #8c857a;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.report-section h3 {
-  font-size: 17px;
-  margin-bottom: 12px;
+.link-btn:hover { color: var(--red); }
+
+.code-input {
+  width: 100%;
+  margin: 10px 0 4px;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
   color: var(--ink);
-  border-bottom: 2px solid var(--border);
-  padding-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.trial-row {
+.code-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-light);
+}
+
+.field-error {
+  min-height: 18px;
+  margin: 2px 0 6px;
+  font-size: 13px;
+  color: var(--red);
+}
+
+.field-error.ok { color: var(--jade); }
+
+.login-card { text-align: center; }
+.login-hint { font-size: 14px; color: #8c857a; margin-bottom: 4px; }
+.login-card .btn-primary { width: 100%; margin-top: 6px; }
+
+.invite-group { margin-top: 10px; }
+.invite-group input { font-family: var(--font-mono); letter-spacing: 1px; text-transform: uppercase; }
+
+.btn-small {
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-size: 14px;
+}
+
+.btn-small:disabled { opacity: 0.6; cursor: default; }
+
+.account-card h2 { margin-bottom: 4px; }
+.account-hello { font-size: 15px; color: #6b6459; margin-bottom: 14px; }
+
+.account-name-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 8px;
+  margin-bottom: 16px;
+}
+
+.account-name-row label { flex-shrink: 0; font-size: 14px; color: #6b6459; }
+
+.account-name-row input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.account-section-title {
+  margin: 6px 0 8px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
-  font-size: 14px;
-  flex-wrap: wrap;
+  font-size: 15px;
+  color: var(--ink);
 }
 
-.trial-row:last-child { border-bottom: none; }
+.account-tests { display: flex; flex-direction: column; gap: 8px; }
 
-.trial-idx {
-  width: 24px;
-  font-weight: 700;
-  color: #8c857a;
-  flex-shrink: 0;
-}
-
-.trial-type {
-  width: 90px;
-  font-size: 12px;
-  color: #8c857a;
-  flex-shrink: 0;
-}
-
-.trial-target {
-  width: 60px;
-  font-family: var(--font-kai);
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.trial-user {
-  width: 70px;
-  font-family: var(--font-kai);
-  color: var(--red);
-  flex-shrink: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.trial-user.ok { color: var(--jade); }
-
-.trial-rt {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #8c857a;
-  flex-shrink: 0;
-}
-
-.trial-summary {
-  width: 100%;
-  font-size: 12px;
-  color: #6b6459;
-  margin-top: 2px;
-  line-height: 1.4;
-}
-
-.char-detail {
-  margin: 4px 0 4px 32px;
-  font-size: 13px;
-  color: #6b6459;
-}
-
-.char-detail span { margin-right: 12px; }
-
-.tag-breakdown { margin: 12px 0; }
-
-.tag-row {
+.test-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fdfaf3;
   font-size: 14px;
 }
 
-.tag-name {
-  width: 110px;
-  font-weight: 600;
-  flex-shrink: 0;
+.test-level { flex-shrink: 0; font-weight: 600; color: var(--red); }
+.test-stat { flex: 1; color: #6b6459; }
+.test-date { font-family: var(--font-mono); font-size: 12px; color: #a9a196; }
+.account-empty { padding: 10px 0; font-size: 14px; color: #8c857a; }
+.account-note { margin: 14px 0; font-size: 13px; color: #8c857a; }
+
+.account-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.tag-bar-outer {
+.account-actions .btn-primary { width: 100%; }
+
+.activate-box {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--border);
+  text-align: center;
+}
+
+.activate-box h3 { margin-bottom: 4px; font-size: 16px; color: var(--ink); }
+.activate-box p { font-size: 13px; color: #8c857a; }
+.activate-row { display: flex; gap: 8px; margin-top: 10px; }
+
+.activate-row input {
   flex: 1;
-  height: 10px;
-  background: #f0ede3;
-  border-radius: 5px;
-  overflow: hidden;
-}
-
-.tag-bar-inner {
-  height: 100%;
-  background: var(--red);
-  border-radius: 5px;
-  transition: width 0.5s;
-}
-
-.tag-count {
-  width: 40px;
-  text-align: right;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   font-family: var(--font-mono);
-  font-size: 13px;
-  color: #8c857a;
-  flex-shrink: 0;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 /* ── Responsive ────────────────────────────────────────── */
@@ -1104,4 +1065,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   .stimulus-context { font-size: 17px; }
   .choice-btn { font-size: 18px; padding: 12px 14px; }
   .typing-area { font-size: 18px; }
+  .test-row { flex-wrap: wrap; }
+  .code-input { font-size: 19px; letter-spacing: 2px; }
 }

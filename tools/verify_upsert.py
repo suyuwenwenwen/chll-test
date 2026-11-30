@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """验证 UPSERT：模拟服务器旧库（hsk12/hsk34 各16题、无 stimulus_i18n、essay=1），
-跑 sync_questions_to_db 后应更新为 17题/级、essay=2、含 stimulus_i18n，且题目 id 不变。"""
+跑 sync_questions_to_db 后应更新为 17题/级、essay=2、含 stimulus_i18n，且题目 id 不变。
+
+使用独立临时 DATA_DIR，不会动项目根目录的 data.db。
+"""
 import importlib.util
 import json
 import os
+import shutil
 import sqlite3
 import sys
+import tempfile
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB = os.path.join(ROOT, "data.db")
-if os.path.exists(DB):
-    os.remove(DB)
+TEST_DIR = tempfile.mkdtemp(prefix="chll_upsert_")
+os.environ["DATA_DIR"] = TEST_DIR
+DB = os.path.join(TEST_DIR, "data.db")
 
 # 1) 建"旧版"库：hsk12/hsk34 各 16 题（essay=1，无 stimulus_i18n），加 1 条真实数据
 conn = sqlite3.connect(DB)
@@ -78,6 +83,8 @@ assert dist == {"hsk12": 17, "hsk34": 17}, dist
 assert essay_counts == {"hsk12": 2, "hsk34": 2}, essay_counts
 assert exp == 1
 assert ids_before <= ids_after, "旧题目 id 必须全部保留（保护实验数据引用）"
-assert len(ids_after - ids_before) == 2, "应仅新增 2 个 id（两道故乡作文）"
+assert len(ids_after - ids_before) == 2, "应仅新增 2 个 id"
 assert "stimulus_i18n" in json.loads(row["data_json"])
 print("✅ UPSERT 验证通过：旧16题更新为新17题、旧 id 保留、实验数据完好、翻译字段已同步")
+
+shutil.rmtree(TEST_DIR, ignore_errors=True)

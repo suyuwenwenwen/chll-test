@@ -2,11 +2,16 @@
 """Test script for server API logic — no HTTP server needed.
 
 覆盖：双级别题库（hsk12 / hsk34）、level 过滤、作文题、test_level 存储、导出。
+
+注意：测试使用独立的临时 DATA_DIR（DATA_DIR 环境变量），**不会**动项目根目录的
+data.db 与 exports/。
 """
 
 import json
 import os
+import shutil
 import sys
+import tempfile
 
 from openpyxl import load_workbook
 
@@ -18,6 +23,10 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# 独立临时数据目录：必须在 import server 之前设置（server.py 在导入时读取 DATA_DIR）
+TEST_DATA_DIR = tempfile.mkdtemp(prefix="chll_test_")
+os.environ["DATA_DIR"] = TEST_DATA_DIR
+
 # Import from server module
 import importlib.util
 spec = importlib.util.spec_from_file_location(
@@ -26,9 +35,7 @@ spec = importlib.util.spec_from_file_location(
 server = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(server)
 
-# Reset DB for testing
-if os.path.exists(server.DB_PATH):
-    os.remove(server.DB_PATH)
+assert server.DB_PATH.startswith(TEST_DATA_DIR), "tests must not touch the real data.db"
 
 # Test 1: Init DB
 server.init_db()
@@ -159,6 +166,27 @@ assert row["participant_name"] == "测试用户"
 assert row["test_level"] == "hsk12"
 print(f"  Stored: is_correct={row['is_correct']}, test_level={row['test_level']}")
 
+# Test 6b: 幂等——网络重试/补交重复提交同一 (session, question) 不应新增记录
+status, result = server.api_submit_trial({
+    "session_id": "test-session-001",
+    "question_id": 1,
+    "participant_name": "测试用户",
+    "user_language": "zh",
+    "test_level": "hsk12",
+    "action_log": [{"event": "stimulus_onset", "ts": 0}],
+    "is_correct": 1,
+    "duration_ms": 2345,
+})
+db = server.get_db()
+dup_count = db.execute(
+    "SELECT COUNT(*) c FROM experiment_data WHERE session_id = ? AND question_id = ?",
+    ("test-session-001", 1),
+).fetchone()["c"]
+db.close()
+assert status == 200 and result.get("duplicate") is True
+assert dup_count == 1, f"duplicate submission stored {dup_count} rows"
+print(f"✅ Test 6b: duplicate submit is idempotent (rows={dup_count})")
+
 # Test 7: auto-export on final trial
 session_id = "test-session-auto-export"
 for qid, correct in [(1, 1), (2, 0)]:
@@ -192,7 +220,40 @@ ws = wb["session_summary"]
 headers = [cell.value for cell in next(ws.iter_rows(min_row=1, max_row=1))]
 for col_name in ["test_level", "TypeA_同音选错", "TypeB_拼音拼错", "TypeC_反复换字", "TypeD_整词重打", "TypeE_光标跳跃修正"]:
     assert col_name in headers, f"Missing column {col_name}"
+# 整段 action_log 不再塞进汇总表（Excel 单元格 32767 字符上限会静默截断）
+assert "action_log_json" not in headers, "action_log_json must not be in session_summary"
 print(f"✅ Test 8: export_session saved {payload['path']} with test_level + TypeA-E columns")
+
+# Test 8b: 超长作文日志导出后不应出现被截断的单元格（Excel 单格上限 32767）
+big_session = "test-session-longlog"
+big_log = [{"event": "stimulus_onset", "ts": 0, "stimulus": "长作文"}]
+for i in range(1500):
+    big_log.append({"event": "keydown", "key": "a", "code": "KeyA", "composing": False,
+                    "caretPos": i, "ts": 100 + i})
+big_log.append({"event": "commit", "text": "长" * 200, "is_correct": None, "ts": 9999})
+server.api_submit_trial({
+    "session_id": big_session,
+    "question_id": 16,
+    "participant_name": "长日志",
+    "user_language": "zh",
+    "test_level": "hsk12",
+    "action_log": big_log,
+    "is_correct": -1,
+    "duration_ms": 9999,
+    "is_last_trial": True,
+})
+status, payload2 = server.api_export_session(big_session)
+assert status == 200
+long_wb = load_workbook(payload2["path"])
+oversized = []
+for sheet in long_wb.worksheets:
+    for row_cells in sheet.iter_rows(values_only=True):
+        for value in row_cells:
+            if isinstance(value, str) and len(value) > 32000:
+                oversized.append((sheet.title, len(value)))
+long_wb.close()
+assert not oversized, f"oversized cells would be truncated by Excel: {oversized[:3]}"
+print(f"✅ Test 8b: long essay log exported without oversized cells")
 
 # Test 9: Error handling
 status, result = server.api_submit_trial({})
@@ -208,3 +269,5 @@ assert status == 400
 print(f"✅ Test 9: Invalid action_log returns {status}")
 
 print("\n🎉 All tests passed!")
+
+shutil.rmtree(TEST_DATA_DIR, ignore_errors=True)
