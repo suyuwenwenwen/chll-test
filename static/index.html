@@ -31,11 +31,10 @@
       <div class="lang-grid" id="lang-grid"></div>
       <p class="lang-feedback" id="lang-feedback" role="status"></p>
       <button class="btn btn-check" id="btn-lang-next" aria-label="Continue">✅</button>
-      <button class="link-btn" id="btn-lang-practice">已有邀请码？进入练习</button>
     </div>
   </section>
 
-  <!-- ═══════════ Screen 2: Invite-code Login ═══════════ -->
+  <!-- ═══════════ Screen 2: Invite-code Login（选完语言后的第一屏） ═══════════ -->
   <section id="scr-login" class="screen">
     <div class="card login-card">
       <div class="icon-row">🔑</div>
@@ -50,7 +49,7 @@
     </div>
   </section>
 
-  <!-- ═══════════ Screen 3: Welcome ═══════════ -->
+  <!-- ═══════════ Screen 3: Welcome（测试前说明） ═══════════ -->
   <section id="scr-welcome" class="screen">
     <div class="card welcome-card">
       <div class="icon-row">📝</div>
@@ -60,19 +59,7 @@
         <span data-i18n="welcome_desc_line2">最后请你从几个话题中选择两个，用中文写一写自己的想法。</span><br>
         <span data-i18n="welcome_desc_line3">请按自己的节奏作答，不用着急。</span>
       </p>
-      <div class="form-group">
-        <label for="inp-name" data-i18n="welcome_label">请输入您的姓名（或编号）：</label>
-        <input type="text" id="inp-name" autocomplete="off"
-               data-i18n="name_placeholder" placeholder="请输入姓名或编号">
-      </div>
-      <div class="form-group invite-group">
-        <label for="inp-welcome-code" data-i18n="welcome_code_label">邀请码（选填）</label>
-        <input type="text" id="inp-welcome-code" maxlength="16" autocomplete="off"
-               autocapitalize="characters" spellcheck="false"
-               data-i18n="welcome_code_placeholder" placeholder="没有邀请码可留空">
-        <p class="field-error" id="welcome-code-error" role="alert"></p>
-      </div>
-      <button class="btn btn-primary" id="btn-start" disabled data-i18n="start_btn">开始测试</button>
+      <button class="btn btn-primary" id="btn-start" data-i18n="start_btn">开始测试</button>
     </div>
   </section>
 
@@ -157,24 +144,12 @@
       <div class="report-icon">🎉</div>
       <h2 data-i18n="task_complete_title">测试完成！</h2>
       <p id="rpt-thanks" class="report-thanks"></p>
-
-      <div class="activate-box" id="report-activate" style="display:none">
-        <h3 data-i18n="report_activate_title">想继续练习？</h3>
-        <p data-i18n="report_activate_desc">输入邀请码，把这次测试绑定到你的账户</p>
-        <div class="activate-row">
-          <input type="text" id="inp-report-code" maxlength="16" autocomplete="off"
-                 autocapitalize="characters" spellcheck="false"
-                 data-i18n="login_placeholder" placeholder="例如 ABCD2345">
-          <button class="btn btn-small" id="btn-report-activate" data-i18n="report_activate_btn">开通</button>
-        </div>
-        <p class="field-error" id="report-activate-msg" role="alert"></p>
-        <button class="btn btn-small" id="btn-report-account" style="display:none"
-                data-i18n="account_title">我的账户</button>
-      </div>
+      <button class="btn btn-primary report-back" id="btn-report-account"
+              data-i18n="report_back_account">回到我的账户</button>
     </div>
   </section>
 
-  <!-- ═══════════ Screen 6: My Account ═══════════ -->
+  <!-- ═══════════ Screen 6: My Account（登录后的主页） ═══════════ -->
   <section id="scr-account" class="screen">
     <div class="card account-card">
       <div class="icon-row">👤</div>
@@ -186,14 +161,22 @@
         <input type="text" id="inp-account-name" maxlength="40" autocomplete="off">
         <button class="btn btn-small" id="btn-save-name" data-i18n="account_save">保存</button>
       </div>
+      <p class="account-hint" id="account-setup-hint" style="display:none"
+         data-i18n="account_setup_hint">请先设置昵称，测试结果会记在这个名字下。</p>
 
       <h3 class="account-section-title" data-i18n="account_tests_title">我的测试记录</h3>
       <div class="account-tests" id="account-tests"></div>
 
-      <p class="account-note" id="account-pending" data-i18n="account_pending_practice">个性化练习功能即将开放。</p>
+      <div class="account-primary-actions">
+        <button class="btn btn-primary" id="btn-account-test" data-i18n="account_start_test">开始测试</button>
+        <button class="btn btn-ghost" id="btn-account-practice" disabled>
+          <span data-i18n="account_practice">练习</span> ·
+          <span data-i18n="account_practice_soon">即将开放</span>
+        </button>
+      </div>
 
       <div class="account-actions">
-        <button class="btn btn-primary" id="btn-account-back" data-i18n="account_back">返回首页</button>
+        <button class="link-btn" id="btn-account-back" data-i18n="account_back">返回首页</button>
         <button class="link-btn" id="btn-logout" data-i18n="account_logout">退出登录</button>
       </div>
     </div>

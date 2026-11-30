@@ -72,7 +72,7 @@ window.CHLL = window.CHLL || {};
       attachGlobalHandlers();
 
       // 后台查询登录态（失败当未登录，不阻塞界面）
-      auth.me().then(refreshAccountEntry).catch(() => {});
+      auth.me().catch(() => {});
     } catch (err) {
       console.error('[app] Init error:', err);
       // Fallback: still show UI
@@ -113,7 +113,6 @@ window.CHLL = window.CHLL || {};
         i18n.setLang(l.code);
         i18n.apply();
         setLangFeedback(l.nativeName);
-        refreshAccountEntry();
       });
 
       grid.appendChild(btn);
@@ -126,15 +125,9 @@ window.CHLL = window.CHLL || {};
       setLangFeedback('中文');
     }
 
-    // Next button (✅ icon)
+    // ✅ → 已登录进账户，否则先输邀请码（这一屏已是被试选中的语言）
     $('btn-lang-next').onclick = () => {
-      screen.show('scr-welcome');
       i18n.apply();
-      $('inp-name').focus();
-    };
-
-    // 邀请码入口：已登录直接进账户，否则进登录页
-    $('btn-lang-practice').onclick = () => {
       if (auth.isLoggedIn()) {
         openAccount();
       } else {
@@ -142,17 +135,10 @@ window.CHLL = window.CHLL || {};
       }
     };
 
-    refreshAccountEntry();
     screen.show('scr-lang');
   }
 
   // ── Account (invite code) ───────────────────────────────
-  function refreshAccountEntry() {
-    const link = $('btn-lang-practice');
-    if (!link) return;
-    link.textContent = auth.isLoggedIn() ? i18n.t('account_title') : i18n.t('lang_practice_link');
-  }
-
   function authErrorText(res) {
     if (!res) return i18n.t('login_network');
     if (res.status === 429 || res.error === 'too_many_attempts') return i18n.t('login_too_many');
@@ -205,6 +191,11 @@ window.CHLL = window.CHLL || {};
     $('account-hello').textContent = i18n.t('account_hello').replace('{name}', displayName);
     $('inp-account-name').value = user.display_name || '';
 
+    // 没有昵称时先提示设置，并暂时禁用「开始测试」（测试结果要记在名字下）
+    const hasName = !!user.display_name;
+    $('account-setup-hint').style.display = hasName ? 'none' : '';
+    $('btn-account-test').disabled = !hasName;
+
     const box = $('account-tests');
     box.innerHTML = '';
     const tests = auth.tests() || [];
@@ -241,41 +232,11 @@ window.CHLL = window.CHLL || {};
 
   // ── Welcome Screen ──────────────────────────────────────
   function attachGlobalHandlers() {
-    // Name input validation
-    $('inp-name').addEventListener('input', () => {
-      const name = $('inp-name').value.trim();
-      $('btn-start').disabled = name.length === 0;
-    });
-
-    // Start button → （选填）邀请码 → 级别选择页
-    $('btn-start').addEventListener('click', async () => {
-      const name = $('inp-name').value.trim();
-      if (!name) return;
-
-      setFieldError('welcome-code-error', '');
-      const code = $('inp-welcome-code').value.trim();
-
-      if (code && !auth.isLoggedIn()) {
-        $('btn-start').disabled = true;
-        const res = await auth.login(code, {
-          session_id: state.sessionId,
-          display_name: name,
-        });
-        $('btn-start').disabled = false;
-        if (!res.ok) {
-          setFieldError('welcome-code-error', authErrorText(res));
-          return;
-        }
-      } else if (auth.isLoggedIn()) {
-        // 已登录：把这场（前测/后测）绑定到账户
-        await auth.link(state.sessionId);
-      }
-
-      state.participantName = name;
-      refreshAccountEntry();
+    // 测试前说明页 → 级别选择
+    $('btn-start').onclick = () => {
       screen.show('scr-level');
       i18n.apply();
-    });
+    };
 
     // Level selection → 拉取对应题库并开测
     $('level-a').addEventListener('click', () => loadTasksForLevel('hsk12'));
@@ -292,18 +253,16 @@ window.CHLL = window.CHLL || {};
     $('btn-login-back').addEventListener('click', () => {
       screen.show('scr-lang');
       i18n.apply();
-      refreshAccountEntry();
     });
 
     // 账户页
+    $('btn-account-test').addEventListener('click', startTest);
     $('btn-account-back').addEventListener('click', () => {
       screen.show('scr-lang');
       i18n.apply();
-      refreshAccountEntry();
     });
     $('btn-logout').addEventListener('click', async () => {
       await auth.logout();
-      refreshAccountEntry();
       screen.show('scr-lang');
       i18n.apply();
     });
@@ -314,36 +273,34 @@ window.CHLL = window.CHLL || {};
       if (ok) renderAccount();
     });
 
-    // 答谢页：用邀请码开通练习账户
-    $('btn-report-activate').addEventListener('click', async () => {
-      const code = $('inp-report-code').value.trim();
-      const msg = $('report-activate-msg');
-      msg.classList.remove('ok');
-      if (!code) {
-        msg.textContent = i18n.t('login_invalid');
-        return;
-      }
-      $('btn-report-activate').disabled = true;
-      const res = await auth.login(code, {
-        session_id: state.sessionId,
-        display_name: state.participantName,
-      });
-      $('btn-report-activate').disabled = false;
-      if (!res.ok) {
-        msg.textContent = authErrorText(res);
-        return;
-      }
-      msg.textContent = i18n.t('report_activate_ok');
-      msg.classList.add('ok');
-      $('inp-report-code').value = '';
-      $('btn-report-account').style.display = '';
-      refreshAccountEntry();
-    });
-
-    // 答谢页开通成功后 → 进账户页
-    $('btn-report-account').addEventListener('click', () => {
+    // 答谢页 → 回我的账户（顺带刷新测试记录）
+    $('btn-report-account').addEventListener('click', async () => {
+      await auth.me().catch(() => {});
       openAccount();
     });
+  }
+
+  // 每场测试都用新的 session：否则上一场的数据会被服务端幂等去重挡住
+  async function startNewSession() {
+    try {
+      const resp = await NS.apiGet('/api/session/init');
+      state.sessionId = resp.session_id;
+      console.log('[app] New session:', state.sessionId);
+    } catch (err) {
+      console.error('[app] session init error:', err);
+    }
+    state.essayChosenTopics = [];
+  }
+
+  async function startTest() {
+    const user = auth.user();
+    if (!user || !user.display_name) {
+      return;
+    }
+    await startNewSession();
+    state.participantName = user.display_name;
+    screen.show('scr-welcome');
+    i18n.apply();
   }
 
   // ── Level Selection → Load tasks ─────────────────────────
@@ -365,6 +322,7 @@ window.CHLL = window.CHLL || {};
   // ── Quiz Flow ───────────────────────────────────────────
   function startQuiz() {
     state.currentIdx = 0;
+    state.essayChosenTopics = [];
     screen.show('scr-quiz');
     showCurrentQuestion();
   }
@@ -521,22 +479,7 @@ window.CHLL = window.CHLL || {};
   function showReport() {
     screen.show('scr-report');
     i18n.apply();
-
-    const thankYouEl = $('rpt-thanks');
-    thankYouEl.textContent = i18n.t('report_thank_you');
-
-    // 已绑定的被试不再显示开通入口；未绑定的显示邀请码开通框
-    const box = $('report-activate');
-    if (auth.isLoggedIn()) {
-      box.style.display = 'none';
-    } else {
-      box.style.display = '';
-      $('inp-report-code').value = '';
-      $('btn-report-account').style.display = 'none';
-      const msg = $('report-activate-msg');
-      msg.textContent = '';
-      msg.classList.remove('ok');
-    }
+    $('rpt-thanks').textContent = i18n.t('report_thank_you');
   }
 
   // ── Boot ────────────────────────────────────────────────

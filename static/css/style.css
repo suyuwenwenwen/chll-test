@@ -404,36 +404,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   line-height: 1.8;
 }
 
-.form-group {
-  margin: 20px 0 24px;
-  text-align: left;
-}
-
-.form-group label {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  color: #5c5548;
-  margin-bottom: 8px;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 14px 16px;
-  border: 2px solid var(--border);
-  border-radius: 10px;
-  font-size: 18px;
-  font-family: var(--font-sans);
-  background: #fffdf7;
-  transition: border-color 0.2s;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--gold-light);
-}
-
 /* ── Quiz Screen ───────────────────────────────────────── */
 .quiz-topbar {
   display: flex;
@@ -965,9 +935,6 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
 .login-hint { font-size: 14px; color: #8c857a; margin-bottom: 4px; }
 .login-card .btn-primary { width: 100%; margin-top: 6px; }
 
-.invite-group { margin-top: 10px; }
-.invite-group input { font-family: var(--font-mono); letter-spacing: 1px; text-transform: uppercase; }
-
 .btn-small {
   padding: 8px 18px;
   border-radius: 8px;
@@ -977,6 +944,12 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
 }
 
 .btn-small:disabled { opacity: 0.6; cursor: default; }
+
+.btn-ghost {
+  background: #f0ece1;
+  color: #8c857a;
+  cursor: not-allowed;
+}
 
 .account-card h2 { margin-bottom: 4px; }
 .account-hello { font-size: 15px; color: #6b6459; margin-bottom: 14px; }
@@ -1023,7 +996,21 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
 .test-stat { flex: 1; color: #6b6459; }
 .test-date { font-family: var(--font-mono); font-size: 12px; color: #a9a196; }
 .account-empty { padding: 10px 0; font-size: 14px; color: #8c857a; }
-.account-note { margin: 14px 0; font-size: 13px; color: #8c857a; }
+
+.account-hint {
+  margin: -6px 0 10px;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.account-primary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0 6px;
+}
+
+.account-primary-actions .btn { width: 100%; }
 
 .account-actions {
   display: flex;
@@ -1033,29 +1020,7 @@ body[data-screen="scr-quiz"] .app-header { display: none; }
   margin-top: 8px;
 }
 
-.account-actions .btn-primary { width: 100%; }
-
-.activate-box {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px dashed var(--border);
-  text-align: center;
-}
-
-.activate-box h3 { margin-bottom: 4px; font-size: 16px; color: var(--ink); }
-.activate-box p { font-size: 13px; color: #8c857a; }
-.activate-row { display: flex; gap: 8px; margin-top: 10px; }
-
-.activate-row input {
-  flex: 1;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
+.report-back { margin-top: 22px; }
 
 /* ── Responsive ────────────────────────────────────────── */
 @media (max-width: 500px) {

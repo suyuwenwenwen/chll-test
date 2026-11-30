@@ -130,7 +130,7 @@ const localStorageStub = {
 function buildDom() {
   const ids = [
     'loading', 'lang-grid', 'lang-feedback', 'btn-lang-next',
-    'inp-name', 'btn-start', 'level-a', 'level-b',
+    'btn-start', 'level-a', 'level-b',
     'quiz-section', 'q-progress-text', 'q-progress-label', 'q-progress-bar',
     'quiz-card', 'stim-pinyin', 'stim-context', 'stim-prompt',
     'choices-block', 'choices-grid', 'btn-confirm-choice',
@@ -139,19 +139,18 @@ function buildDom() {
     'scr-lang', 'scr-welcome', 'scr-level', 'scr-quiz', 'scr-report',
     'scr-login', 'scr-account',
     'inp-login-code', 'btn-login', 'login-error', 'btn-login-back',
-    'inp-welcome-code', 'welcome-code-error',
     'account-hello', 'inp-account-name', 'btn-save-name', 'account-tests',
-    'account-pending', 'btn-account-back', 'btn-logout',
-    'report-activate', 'inp-report-code', 'btn-report-activate', 'report-activate-msg',
-    'btn-report-account',
-    'btn-lang-practice', 'rpt-thanks',
+    'account-setup-hint', 'btn-account-test', 'btn-account-practice',
+    'btn-account-back', 'btn-logout',
+    'btn-report-account', 'rpt-thanks',
   ];
   const screens = new Set(['scr-lang', 'scr-login', 'scr-welcome', 'scr-level', 'scr-quiz', 'scr-report', 'scr-account']);
   for (const id of ids) {
-    const tag = id === 'inp-name' ? 'input' : id === 'typing-area' ? 'textarea'
+    const tag = id === 'typing-area' ? 'textarea'
       : id.startsWith('scr-') ? 'section' : id.startsWith('btn-') ? 'button' : 'div';
     const el = new Element(tag);
     el.id = id;
+    if (id === 'btn-account-practice') el.disabled = true;  // 与 index.html 的 disabled 属性一致
     if (screens.has(id)) el.classList.add('screen');
     if (id === 'typing-area') el.classList.add('typing-area');
     documentStub.body.appendChild(el);
@@ -193,10 +192,19 @@ async function run() {
 
   const posted = [];
   const tasksByLevel = { hsk12: loadTasks('hsk12') };
+  let loggedIn = false;
+  let sessionSeq = 0;
+
+  const stubUser = () => ({ id: 1, display_name: 'FrontTest', level: 'hsk12' });
+  const stubTests = () => [{
+    session_id: 'sess-1', level: 'hsk12', answered: 17, correct: 15,
+    last_at: '2026-11-30 19:00:00',
+  }];
 
   const fetchStub = async (url, opts) => {
     if (url.startsWith('/api/session/init')) {
-      return { ok: true, json: async () => ({ session_id: 'sess-test' }) };
+      sessionSeq += 1;
+      return { ok: true, json: async () => ({ session_id: 'sess-' + sessionSeq }) };
     }
     if (url.startsWith('/api/get_tasks')) {
       const level = /level=([\w-]+)/.exec(url)[1];
@@ -208,36 +216,21 @@ async function run() {
       return { ok: true, json: async () => ({ status: 'ok' }) };
     }
     if (url === '/api/auth/me') {
-      return { ok: false, status: 401, json: async () => ({ error: 'not_logged_in' }) };
+      if (!loggedIn) return { ok: false, status: 401, json: async () => ({ error: 'not_logged_in' }) };
+      return { ok: true, json: async () => ({ user: stubUser(), tests: stubTests() }) };
     }
     if (url === '/api/auth/code') {
-      return {
-        ok: true,
-        json: async () => ({
-          status: 'ok',
-          user: { id: 1, display_name: 'FrontTest', level: 'hsk12' },
-          linked: true,
-          tests: [{ session_id: 'sess-test', level: 'hsk12', answered: 17, correct: 15, last_at: '2026-11-30 19:00:00' }],
-        }),
-      };
+      loggedIn = true;
+      return { ok: true, json: async () => ({ status: 'ok', user: stubUser(), linked: true, tests: [] }) };
     }
     if (url === '/api/auth/link') {
-      return {
-        ok: true,
-        json: async () => ({
-          status: 'ok',
-          linked: true,
-          tests: [{ session_id: 'sess-test', level: 'hsk12', answered: 17, correct: 15, last_at: '2026-11-30 19:00:00' }],
-        }),
-      };
+      return { ok: true, json: async () => ({ status: 'ok', linked: true, tests: stubTests() }) };
     }
     if (url === '/api/auth/profile') {
-      return {
-        ok: true,
-        json: async () => ({ status: 'ok', user: { id: 1, display_name: 'NewName', level: 'hsk12' }, tests: [] }),
-      };
+      return { ok: true, json: async () => ({ status: 'ok', user: stubUser(), tests: [] }) };
     }
     if (url === '/api/auth/logout') {
+      loggedIn = false;
       return { ok: true, json: async () => ({ status: 'ok' }) };
     }
     throw new Error('unexpected fetch: ' + url);
@@ -269,19 +262,27 @@ async function run() {
   const click = (el) => { el.dispatchEvent('click'); };
   const assert = (cond, msg) => { if (!cond) throw new Error('断言失败：' + msg); };
 
-  // 语言页 → 欢迎页
+  // 语言页 → 选英文 → 进入邀请码页
   assert($('scr-lang').classList.contains('active'), '应停在语言选择页');
   const enBtn = $('lang-grid').querySelector('[data-lang="en"]');
   assert(enBtn, '应生成语言按钮');
   click(enBtn);
   click($('btn-lang-next'));
-  assert($('scr-welcome').classList.contains('active'), '应进入欢迎页');
+  assert($('scr-login').classList.contains('active'), '未登录时应先进入邀请码页');
 
-  // 填写姓名 → 级别页
-  const nameInput = $('inp-name');
-  nameInput.value = 'FrontTest';
-  nameInput.dispatchEvent('input');
-  assert($('btn-start').disabled === false, '填了姓名后开始按钮应可用');
+  // 输码登录 → 账户页
+  $('inp-login-code').value = 'abcd-2345';
+  click($('btn-login'));
+  await settle(); await settle();
+  assert($('scr-account').classList.contains('active'), '登录后应进入账户页');
+  assert($('account-hello').textContent.includes('FrontTest'), '账户页应显示昵称');
+  assert($('btn-account-test').disabled === false, '有昵称时应可开始测试');
+  assert($('btn-account-practice').disabled === true, '练习按钮应暂时禁用');
+
+  // 账户 → 开始测试 → 测试前说明 → 级别页
+  click($('btn-account-test'));
+  await settle(); await settle();
+  assert($('scr-welcome').classList.contains('active'), '应进入测试前说明页');
   click($('btn-start'));
   assert($('scr-level').classList.contains('active'), '应进入级别选择页');
 
@@ -395,29 +396,22 @@ async function run() {
 
   assert(store.chll_pending_submissions === undefined, '不应有本地待补交数据');
 
-  // ⑤ 答谢页：邀请码开通账户 → 账户页 → 登出
-  assert($('report-activate').style.display !== 'none', '未登录时答谢页应显示开通入口');
-  $('inp-report-code').value = 'abcd-2345';
-  click($('btn-report-activate'));
-  await settle(); await settle();
-  const activateMsg = $('report-activate-msg');
-  assert(activateMsg.textContent.length > 0 && activateMsg.classList.contains('ok'),
-    '开通成功后应显示成功提示');
-  assert($('btn-report-account').style.display === '', '开通后应出现「我的账户」按钮');
-
+  // ⑤ 答谢页 → 回我的账户（刷新测试记录）→ 再开一场应换新 session
+  assert($('scr-report').classList.contains('active'), '完成后应停在答谢页');
   click($('btn-report-account'));
-  await settle();
-  assert($('scr-account').classList.contains('active'), '应进入账户页');
-  assert($('account-hello').textContent.includes('FrontTest'), '账户页应显示昵称');
+  await settle(); await settle();
+  assert($('scr-account').classList.contains('active'), '应从答谢页回到账户页');
   assert($('account-tests').children.length === 1, '账户页应显示 1 条测试记录');
 
-  click($('btn-logout'));
+  const sessionBefore = sessionSeq;
+  click($('btn-account-test'));
   await settle(); await settle();
-  assert($('scr-lang').classList.contains('active'), '登出后应回到语言页');
+  assert(sessionSeq === sessionBefore + 1, '每次开始测试都应申请新的 session');
+  assert($('scr-welcome').classList.contains('active'), '第二场应进入测试前说明页');
 
   console.log('✅ 前端流程冒烟测试通过');
-  console.log(`   提交 ${posted.length} 题；全部 duration_ms 等于作答时刻；空作答/连点均被拦下`);
-  console.log('   邀请码开通账户 → 账户页 → 登出，链路正常');
+  console.log(`   17 题全流程（语言→邀请码→账户→测试→账户），duration_ms 均为作答时刻`);
+  console.log(`   共申请 ${sessionSeq} 个 session（初始化 1 + 每场测试各 1）`);
 }
 
 run().catch((err) => {
