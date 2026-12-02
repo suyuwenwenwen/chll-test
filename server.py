@@ -35,7 +35,8 @@ PORT = int(os.environ.get("PORT", "5000"))
 # ── Accounts: 邀请码即账号（无密码、无注册） ──────────────
 SESSION_COOKIE = "chll_token"
 SESSION_TTL_SECONDS = 90 * 24 * 3600      # 登录态保留 90 天
-INVITE_CODE_LEN = 8
+INVITE_CODE_MIN = 3                       # 邀请码长度范围（可自定义，如 S001 / CHEN01）
+INVITE_CODE_MAX = 16
 LOGIN_FAIL_WINDOW = 600                   # 限流窗口：10 分钟
 LOGIN_FAIL_LIMIT = 10                     # 窗口内最多失败 10 次
 
@@ -355,6 +356,22 @@ def api_submit_trial(body):
     return 201, {"status": "ok"}
 
 
+def session_owner(session_id):
+    """这场测试绑定的账户（邀请码 / 昵称）；未绑定返回 None。"""
+    db = get_db()
+    row = db.execute(
+        """SELECT u.code, u.display_name
+           FROM user_test_links l
+           JOIN users u ON u.id = l.user_id
+           WHERE l.session_id = ?
+           ORDER BY l.linked_at DESC
+           LIMIT 1""",
+        (session_id,),
+    ).fetchone()
+    db.close()
+    return row
+
+
 def build_session_workbook(session_id):
     """Build an Excel workbook for a session and return bytes.
 
@@ -381,11 +398,15 @@ def build_session_workbook(session_id):
     if not rows:
         raise ValueError("session not found")
 
+    owner = session_owner(session_id)
+    invite_code = owner["code"] if owner else ""
+
     workbook = Workbook()
     summary_ws = workbook.active
     summary_ws.title = "session_summary"
     summary_ws.append([
         "session_id",
+        "invite_code",
         "participant_name",
         "user_language",
         "test_level",
@@ -410,6 +431,7 @@ def build_session_workbook(session_id):
     detail_ws = workbook.create_sheet("action_log_detail")
     detail_ws.append([
         "session_id",
+        "invite_code",
         "participant_name",
         "trial_index",
         "question_id",
@@ -447,6 +469,7 @@ def build_session_workbook(session_id):
 
         summary_ws.append([
             row["session_id"],
+            invite_code,
             row["participant_name"],
             row["user_language"],
             row["test_level"],
@@ -471,6 +494,7 @@ def build_session_workbook(session_id):
         for event in action_log:
             detail_ws.append([
                 row["session_id"],
+                invite_code,
                 row["participant_name"],
                 idx,
                 row["question_id"],
@@ -486,13 +510,25 @@ def build_session_workbook(session_id):
     return buf.getvalue()
 
 
+def export_folder_for(code):
+    """导出子目录名：按邀请码分文件夹；未绑定的放 _unlinked。"""
+    safe = re.sub(r"[^A-Z0-9_-]", "", (code or "").upper())
+    return safe or "_unlinked"
+
+
 def save_session_export(session_id, output_dir=None):
-    """Persist a session workbook to disk and return the file path."""
+    """Persist a session workbook to disk and return the file path.
+
+    路径形如 exports/<邀请码>/session_<id前8位>_<时间>.xlsx；
+    未绑定账户的测试放到 exports/_unlinked/。
+    """
     if output_dir is None:
         output_dir = EXPORTS_DIR
-    os.makedirs(output_dir, exist_ok=True)
+    owner = session_owner(session_id)
+    folder = os.path.join(output_dir, export_folder_for(owner["code"] if owner else ""))
+    os.makedirs(folder, exist_ok=True)
     filename = f"session_{session_id[:8]}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
-    path = os.path.join(output_dir, filename)
+    path = os.path.join(folder, filename)
     with open(path, "wb") as f:
         f.write(build_session_workbook(session_id))
     return path
@@ -620,6 +656,7 @@ def get_session_user():
 def _public_user(row):
     return {
         "id": row["id"],
+        "code": row["code"],
         "display_name": row["display_name"],
         "level": row["level"],
         "role": row["role"],
@@ -684,7 +721,7 @@ def api_auth_code(body):
         return 429, {"error": "too_many_attempts"}
 
     code = normalize_invite_code(body.get("code"))
-    if len(code) != INVITE_CODE_LEN:
+    if not (INVITE_CODE_MIN <= len(code) <= INVITE_CODE_MAX):
         _record_login_failure(ip)
         return 400, {"error": "invalid_code"}
 

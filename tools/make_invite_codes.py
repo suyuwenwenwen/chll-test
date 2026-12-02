@@ -1,16 +1,29 @@
 #!/usr/bin/env python3
-"""邀请码管理工具 — 研究者用它批量生成/查看邀请码（账户）。
+"""邀请码管理工具 — 生成 / 查看 / 删除邀请码（邀请码即账号）。
 
-邀请码即账号：被试在网页上只输入 8 位码即可登录，无需注册和密码。
+邀请码可以自定义，也可以按「前缀 + 顺序编号」批量生成，方便对应到具体被试。
 
-用法：
-    python tools/make_invite_codes.py --count 30 --level hsk12 --out codes_hsk12.txt
-    python tools/make_invite_codes.py --list            # 查看已生成的码与使用状态
-    python tools/make_invite_codes.py --revoke ABCD2345 # 停用/删除某个码（连同其账户数据）
+常用：
+    # 生成 10 个顺序码：S001 … S010（若已有 S001-S003，会自动从 S004 接着编）
+    python tools/make_invite_codes.py --count 10
+
+    # 指定前缀与位数：CHEN01 … CHEN05
+    python tools/make_invite_codes.py --prefix CHEN --width 2 --count 5
+
+    # 完全自定义（可一次给多个）：张三用 ZS01，李四用 LS01
+    python tools/make_invite_codes.py --code ZS01 --code LS01
+
+    # 查看所有码：是否已激活、绑了几场测试、昵称
+    python tools/make_invite_codes.py --list
+
+    # 删除某个码及其账户
+    python tools/make_invite_codes.py --revoke S001
+
+规则：邀请码只能由字母和数字组成（3–16 位），输入时会自动转大写并忽略空格/连字符。
 """
 import argparse
 import os
-import secrets
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,41 +34,104 @@ import server  # noqa: E402
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # 去掉易混的 I O 0 1
+def normalize(raw):
+    return re.sub(r"[^A-Z0-9]", "", (raw or "").upper())
 
 
-def generate_code():
-    return "".join(secrets.choice(ALPHABET) for _ in range(server.INVITE_CODE_LEN))
+def validate(code):
+    if not (server.INVITE_CODE_MIN <= len(code) <= server.INVITE_CODE_MAX):
+        return f"长度需为 {server.INVITE_CODE_MIN}–{server.INVITE_CODE_MAX} 位"
+    if not re.fullmatch(r"[A-Z0-9]+", code):
+        return "只能包含字母和数字"
+    return ""
+
+
+def normalize_custom(raw):
+    """自定义码：先检查原始输入，避免中文/标点被静默吞掉（空格、连字符除外）。"""
+    text = (raw or "").strip()
+    if re.search(r"[^A-Za-z0-9\s-]", text):
+        return "", "只能包含字母、数字、空格或连字符"
+    return normalize(text), ""
+
+
+def next_start(db, prefix):
+    """找出该前缀下已有的最大编号，返回下一个可用编号。"""
+    pattern = re.compile(re.escape(prefix) + r"(\d+)$")
+    max_n = 0
+    for row in db.execute("SELECT code FROM users").fetchall():
+        match = pattern.match(row["code"])
+        if match:
+            max_n = max(max_n, int(match.group(1)))
+    return max_n + 1
+
+
+def insert_code(db, code, level, role):
+    cursor = db.execute(
+        "INSERT OR IGNORE INTO users (code, level, role) VALUES (?, ?, ?)",
+        (code, level, role),
+    )
+    return cursor.rowcount > 0
 
 
 def cmd_generate(args):
     server.init_db()
     db = server.get_db()
     created = []
-    for _ in range(args.count):
-        for _attempt in range(50):
-            code = generate_code()
-            cursor = db.execute(
-                "INSERT OR IGNORE INTO users (code, level, role) VALUES (?, ?, ?)",
-                (code, args.level, args.role),
-            )
-            if cursor.rowcount:
-                created.append(code)
-                break
+    skipped = []
+
+    # 1) 自定义码
+    for raw in args.code or []:
+        code, error = normalize_custom(raw)
+        if not error:
+            error = validate(code)
+        if error:
+            print(f"[跳过] {raw!r}：{error}", file=sys.stderr)
+            skipped.append(raw)
+            continue
+        if insert_code(db, code, args.level, args.role):
+            created.append(code)
         else:
-            print(f"[warn] 连续 50 次未生成唯一码，已跳过 1 个", file=sys.stderr)
+            print(f"[跳过] {code}：已存在", file=sys.stderr)
+            skipped.append(code)
+
+    # 2) 顺序码
+    if args.count > 0:
+        start = args.start if args.start is not None else next_start(db, args.prefix)
+        number = start
+        made = 0
+        guard = 0
+        while made < args.count and guard < args.count * 20 + 100:
+            guard += 1
+            code = f"{args.prefix}{number:0{args.width}d}"
+            number += 1
+            error = validate(code)
+            if error:
+                print(f"[跳过] {code}：{error}", file=sys.stderr)
+                continue
+            if insert_code(db, code, args.level, args.role):
+                created.append(code)
+                made += 1
+
     db.commit()
     db.close()
 
+    if not created:
+        print("没有新生成邀请码。")
+        return 1
+
     print(f"已生成 {len(created)} 个邀请码（级别 {args.level}，角色 {args.role}）：")
     for code in created:
-        print("   ", code)
+        print(f"   {code}")
 
     if args.out:
         with open(args.out, "a", encoding="utf-8") as f:
             for code in created:
                 f.write(code + "\n")
-        print(f"已追加写入 {args.out}")
+        print(f"\n已追加写入 {args.out}")
+
+    if skipped:
+        print(f"\n有 {len(skipped)} 个未生成（见上方提示）。")
+    return 0
 
 
 def cmd_list(_args):
@@ -69,16 +145,19 @@ def cmd_list(_args):
     db.close()
     if not rows:
         print("还没有邀请码，用 --count N 生成。")
-        return
-    print(f"{'邀请码':<10} {'状态':<6} {'级别':<7} {'测试数':<4} {'昵称':<12} 首次登录 / 最近登录")
-    for r in rows:
-        state = "已激活" if r["activated_at"] else "未使用"
-        print(f"{r['code']:<10} {state:<6} {r['level']:<7} {r['tests']:<4} "
-              f"{(r['display_name'] or '-'):<12} {r['activated_at'] or '-'} / {r['last_login_at'] or '-'}")
+        return 0
+
+    print(f"{'邀请码':<14} {'状态':<6} {'级别':<7} {'测试数':<5} {'昵称':<14} 首次登录 / 最近登录")
+    for row in rows:
+        state = "已激活" if row["activated_at"] else "未使用"
+        print(f"{row['code']:<14} {state:<6} {row['level']:<7} {row['tests']:<5} "
+              f"{(row['display_name'] or '-'):<14} "
+              f"{row['activated_at'] or '-'} / {row['last_login_at'] or '-'}")
+    return 0
 
 
 def cmd_revoke(args):
-    code = server.normalize_invite_code(args.revoke)
+    code = normalize(args.revoke)
     server.init_db()
     db = server.get_db()
     user = db.execute("SELECT * FROM users WHERE code = ?", (code,)).fetchone()
@@ -93,20 +172,30 @@ def cmd_revoke(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="邀请码（账户）管理")
-    parser.add_argument("--count", type=int, default=10, help="生成多少个（默认 10）")
+    parser = argparse.ArgumentParser(
+        description="邀请码（账户）管理：顺序生成 / 自定义 / 查看 / 删除",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__,
+    )
+    parser.add_argument("--count", type=int, default=10, help="顺序生成多少个（默认 10；配合 --code 时可设 0）")
+    parser.add_argument("--prefix", default="S", help="顺序码前缀，字母（默认 S，例：S001）")
+    parser.add_argument("--start", type=int, default=None, help="起始编号（默认接着该前缀已有的最大编号）")
+    parser.add_argument("--width", type=int, default=3, help="编号位数（默认 3，例：001；CHEN + 2 → CHEN01）")
+    parser.add_argument("--code", action="append", help="自定义邀请码，可重复指定多个")
     parser.add_argument("--level", choices=["hsk12", "hsk34"], default="hsk12")
     parser.add_argument("--role", choices=["learner", "researcher"], default="learner")
-    parser.add_argument("--out", default="", help="把生成的码追加写入该文件")
+    parser.add_argument("--out", default="", help="把新生成的码追加写入该文件")
     parser.add_argument("--list", action="store_true", help="列出所有邀请码")
     parser.add_argument("--revoke", default="", help="删除指定邀请码及其账户")
     args = parser.parse_args()
 
     if args.list:
-        return cmd_list(args) or 0
+        return cmd_list(args)
     if args.revoke:
         return cmd_revoke(args)
-    return cmd_generate(args) or 0
+    if not args.code and args.count <= 0:
+        parser.error("--count 必须大于 0（或使用 --code 指定自定义码）")
+    return cmd_generate(args)
 
 
 if __name__ == "__main__":

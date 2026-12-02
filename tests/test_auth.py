@@ -90,8 +90,19 @@ cookie = set_cookie_token(headers)
 assert cookie.startswith(server.SESSION_COOKIE + "="), cookie
 assert payload["linked"] is True
 assert payload["user"]["display_name"] == "小明"
+assert payload["user"]["code"] == CODE_A
 assert len(payload["tests"]) == 1 and payload["tests"][0]["session_id"] == "sess-test-1"
 print(f"✅ 3. 邀请码登录成功（大小写/连字符已规范化），已绑定 sess-test-1")
+
+# ── 3b. 自定义短码（如 S001）也能登录 ───────────────────
+reset(); ctx(ip="10.0.0.31")
+db = server.get_db()
+db.execute("INSERT INTO users (code, level) VALUES ('S001', 'hsk12')")
+db.commit()
+db.close()
+status, payload, _ = unpack(server.api_auth_code({"code": "s-001"}))
+assert status == 200 and payload["user"]["code"] == "S001", (status, payload)
+print("✅ 3b. 自定义短码 S001 可正常登录（3–16 位均可）")
 
 # ── 4. /api/auth/me ────────────────────────────────────
 ctx(cookie=cookie, ip="10.0.0.3")

@@ -64,8 +64,8 @@ window.CHLL = window.CHLL || {};
 
       // ── 账户（邀请码登录） ──
       login_title: '输入邀请码',
-      login_hint: '输入研究者发给你的 8 位邀请码',
-      login_placeholder: '例如 ABCD2345',
+      login_hint: '输入研究者发给你的邀请码',
+      login_placeholder: '例如 S001',
       login_btn: '进入',
       login_back: '返回',
       login_invalid: '邀请码无效，请检查后重试',
@@ -73,6 +73,7 @@ window.CHLL = window.CHLL || {};
       login_network: '网络连接失败，请稍后重试',
       account_title: '我的账户',
       account_hello: '你好，{name}',
+      account_code_line: '邀请码：{code}',
       account_no_name: '（未设置昵称）',
       account_name_label: '昵称',
       account_save: '保存',
@@ -135,8 +136,8 @@ window.CHLL = window.CHLL || {};
 
       // ── Account (invite code) ──
       login_title: 'Enter Invite Code',
-      login_hint: 'Enter the 8-character code from the researcher',
-      login_placeholder: 'e.g. ABCD2345',
+      login_hint: 'Enter the code from the researcher',
+      login_placeholder: 'e.g. S001',
       login_btn: 'Continue',
       login_back: 'Back',
       login_invalid: 'Invalid code. Please check and try again.',
@@ -144,6 +145,7 @@ window.CHLL = window.CHLL || {};
       login_network: 'Network error. Please try again later.',
       account_title: 'My Account',
       account_hello: 'Hello, {name}',
+      account_code_line: 'Invite code: {code}',
       account_no_name: '(no nickname yet)',
       account_name_label: 'Nickname',
       account_save: 'Save',
@@ -206,8 +208,8 @@ window.CHLL = window.CHLL || {};
 
       // ── Tài khoản (mã mời) ──
       login_title: 'Nhập mã mời',
-      login_hint: 'Nhập mã 8 ký tự do người nghiên cứu cấp',
-      login_placeholder: 'Ví dụ ABCD2345',
+      login_hint: 'Nhập mã do người nghiên cứu cấp',
+      login_placeholder: 'Ví dụ S001',
       login_btn: 'Tiếp tục',
       login_back: 'Quay lại',
       login_invalid: 'Mã không hợp lệ. Vui lòng kiểm tra lại.',
@@ -215,6 +217,7 @@ window.CHLL = window.CHLL || {};
       login_network: 'Lỗi kết nối. Vui lòng thử lại sau.',
       account_title: 'Tài khoản của tôi',
       account_hello: 'Xin chào, {name}',
+      account_code_line: 'Mã mời: {code}',
       account_no_name: '(chưa đặt biệt danh)',
       account_name_label: 'Biệt danh',
       account_save: 'Lưu',
@@ -277,8 +280,8 @@ window.CHLL = window.CHLL || {};
 
       // ── アカウント（招待コード） ──
       login_title: '招待コードを入力',
-      login_hint: '研究者から受け取った8桁のコードを入力してください',
-      login_placeholder: '例：ABCD2345',
+      login_hint: '研究者から受け取ったコードを入力してください',
+      login_placeholder: '例：S001',
       login_btn: '進む',
       login_back: '戻る',
       login_invalid: 'コードが無効です。確認してもう一度お試しください。',
@@ -286,6 +289,7 @@ window.CHLL = window.CHLL || {};
       login_network: '通信エラーです。しばらくしてからお試しください。',
       account_title: 'マイアカウント',
       account_hello: 'こんにちは、{name} さん',
+      account_code_line: '招待コード：{code}',
       account_no_name: '（ニックネーム未設定）',
       account_name_label: 'ニックネーム',
       account_save: '保存',
@@ -348,8 +352,8 @@ window.CHLL = window.CHLL || {};
 
       // ── 계정(초대 코드) ──
       login_title: '초대 코드 입력',
-      login_hint: '연구자가 알려준 8자리 코드를 입력하세요',
-      login_placeholder: '예: ABCD2345',
+      login_hint: '연구자가 알려준 코드를 입력하세요',
+      login_placeholder: '예: S001',
       login_btn: '계속',
       login_back: '뒤로',
       login_invalid: '코드가 올바르지 않습니다. 확인 후 다시 시도해 주세요.',
@@ -357,6 +361,7 @@ window.CHLL = window.CHLL || {};
       login_network: '네트워크 오류입니다. 잠시 후 다시 시도해 주세요.',
       account_title: '내 계정',
       account_hello: '안녕하세요, {name}님',
+      account_code_line: '초대 코드: {code}',
       account_no_name: '(닉네임 미설정)',
       account_name_label: '닉네임',
       account_save: '저장',

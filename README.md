@@ -57,7 +57,7 @@ http://localhost:5000
 
 ### 4.1 进入实验
 - 打开浏览器访问首页，先选择界面语言
-- 随后进入邀请码页（界面已是所选语言）：输入研究者发给你的 8 位邀请码
+- 随后进入邀请码页（界面已是所选语言）：输入研究者发给你的邀请码（如 `S001`）
 - 进入「我的账户」，点「开始测试」→ 测试说明 → 选择级别 → 开始答题
 
 ### 4.2 答题方式
@@ -68,19 +68,25 @@ http://localhost:5000
 ### 4.3 完成后
 - 显示所选语言的答谢语（不展示分数，避免反馈效应）
 - 点「回到我的账户」，这场测试已自动记录在账户下
-- 该会话数据同时自动导出到 `exports/` 下的 `.xlsx`（`session_summary` + `action_log_detail`）
+- 该会话数据自动导出到 `exports/<邀请码>/` 下（未绑定账户的放在 `exports/_unlinked/`）
+  - `session_summary`：每题一行，含 `invite_code` 列
+  - `action_log_detail`：每个行为事件一行
 
 ### 4.4 账户（邀请码）
-研究者先发码：
+研究者先发码（默认生成 S001、S002…，再次运行会自动接着编号）：
 
 ```bash
 python tools/make_invite_codes.py --count 30 --level hsk12 --out codes_hsk12.txt
-python tools/make_invite_codes.py --list      # 查看哪些码已激活、绑了几场测试
+python tools/make_invite_codes.py --prefix CHEN --width 2 --count 5   # CHEN01…CHEN05
+python tools/make_invite_codes.py --count 0 --code ZS01 --code LS02   # 自定义
+python tools/make_invite_codes.py --list                              # 查看使用情况
 ```
+
+邀请码只能用字母和数字（3–16 位），输入时自动大写、忽略空格和连字符，所以 `zs-01` 与 `ZS01` 是同一个码。
 
 被试的流程：
 - 选语言 → 输邀请码 → 进入「我的账户」（无密码、无注册，登录态保留 90 天）
-- 账户页可改昵称、查看测试记录（级别 / 完成题数 / 答对数 / 日期）、开始新测试
+- 账户页显示自己的邀请码，可改昵称、查看测试记录（级别 / 完成题数 / 答对数 / 日期）、开始新测试
 - 每次从账户点「开始测试」都会新开一场，并自动绑定到该账户（支持前测/后测）
 
 个性化练习（按测试弱项定制）为下一阶段，规划见 `docs/account-practice-plan.md`。
@@ -95,7 +101,7 @@ static/             # 前端页面与静态资源
 data/questions/     # 题库 JSON（hsk12 / hsk34）
 tests/              # 单元、集成、账户、迁移、前端流程测试
 tools/              # 题库生成器、发码工具、UPSERT 验证、日志对比
-exports/            # 导出的实验数据
+exports/            # 导出的实验数据（按邀请码分文件夹）
 ```
 
 ## 6. 常用测试

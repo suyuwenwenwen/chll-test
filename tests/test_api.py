@@ -203,14 +203,15 @@ for qid, correct in [(1, 1), (2, 0)]:
     })
 export_dir = server.EXPORTS_DIR
 os.makedirs(export_dir, exist_ok=True)
+unlinked_dir = os.path.join(export_dir, "_unlinked")
 created_files = [
-    name for name in os.listdir(export_dir)
+    name for name in os.listdir(unlinked_dir)
     if name.startswith(f"session_{session_id[:8]}") and name.endswith(".xlsx")
 ]
-assert created_files, "No export file was created"
-print(f"✅ Test 7: automatic export created {created_files[-1]}")
+assert created_files, "No export file was created for unlinked session"
+print(f"✅ Test 7: automatic export (unlinked) created _unlinked/{created_files[-1]}")
 
-# Test 8: Excel export endpoint — verify test_level column
+# Test 8: Excel export endpoint — verify test_level / invite_code columns
 status, payload = server.api_export_session(session_id)
 assert status == 200
 assert payload["status"] == "ok"
@@ -218,11 +219,43 @@ assert os.path.exists(payload["path"])
 wb = load_workbook(payload["path"])
 ws = wb["session_summary"]
 headers = [cell.value for cell in next(ws.iter_rows(min_row=1, max_row=1))]
-for col_name in ["test_level", "TypeA_同音选错", "TypeB_拼音拼错", "TypeC_反复换字", "TypeD_整词重打", "TypeE_光标跳跃修正"]:
+for col_name in ["test_level", "invite_code", "TypeA_同音选错", "TypeB_拼音拼错",
+                 "TypeC_反复换字", "TypeD_整词重打", "TypeE_光标跳跃修正"]:
     assert col_name in headers, f"Missing column {col_name}"
 # 整段 action_log 不再塞进汇总表（Excel 单元格 32767 字符上限会静默截断）
 assert "action_log_json" not in headers, "action_log_json must not be in session_summary"
-print(f"✅ Test 8: export_session saved {payload['path']} with test_level + TypeA-E columns")
+print(f"✅ Test 8: export_session saved {payload['path']} with invite_code + TypeA-E columns")
+
+# Test 8a: 绑定账户的测试 → 导出到 exports/<邀请码>/，并在 invite_code 列写出该码
+bind_code = "S001"
+db = server.get_db()
+db.execute("INSERT INTO users (code, level) VALUES (?, 'hsk12')", (bind_code,))
+uid = db.execute("SELECT id FROM users WHERE code = ?", (bind_code,)).fetchone()["id"]
+db.execute("INSERT INTO user_test_links (user_id, session_id) VALUES (?, ?)",
+           (uid, "test-session-with-code"))
+db.commit()
+db.close()
+
+server.api_submit_trial({
+    "session_id": "test-session-with-code",
+    "question_id": 1,
+    "participant_name": "有码用户",
+    "user_language": "zh",
+    "test_level": "hsk12",
+    "action_log": [{"event": "stimulus_onset", "ts": 0}],
+    "is_correct": 1,
+    "duration_ms": 1000,
+    "is_last_trial": True,
+})
+code_dir = os.path.join(export_dir, bind_code)
+assert os.path.isdir(code_dir), "export folder should be named after invite code"
+exported = [n for n in os.listdir(code_dir) if n.startswith("session_") and n.endswith(".xlsx")]
+assert exported, "no export inside invite-code folder"
+wb = load_workbook(os.path.join(code_dir, exported[-1]))
+codes = {row[1] for row in wb["session_summary"].iter_rows(min_row=2, values_only=True)}
+wb.close()
+assert codes == {bind_code}, codes
+print(f"✅ Test 8a: export routed to exports/{bind_code}/ and invite_code column = {bind_code}")
 
 # Test 8b: 超长作文日志导出后不应出现被截断的单元格（Excel 单格上限 32767）
 big_session = "test-session-longlog"

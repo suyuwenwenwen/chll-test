@@ -139,7 +139,7 @@ function buildDom() {
     'scr-lang', 'scr-welcome', 'scr-level', 'scr-quiz', 'scr-report',
     'scr-login', 'scr-account',
     'inp-login-code', 'btn-login', 'login-error', 'btn-login-back',
-    'account-hello', 'inp-account-name', 'btn-save-name', 'account-tests',
+    'account-hello', 'account-code', 'inp-account-name', 'btn-save-name', 'account-tests',
     'account-setup-hint', 'btn-account-test', 'btn-account-practice',
     'btn-account-back', 'btn-logout',
     'btn-report-account', 'rpt-thanks',
@@ -195,7 +195,7 @@ async function run() {
   let loggedIn = false;
   let sessionSeq = 0;
 
-  const stubUser = () => ({ id: 1, display_name: 'FrontTest', level: 'hsk12' });
+  const stubUser = () => ({ id: 1, code: 'S001', display_name: 'FrontTest', level: 'hsk12' });
   const stubTests = () => [{
     session_id: 'sess-1', level: 'hsk12', answered: 17, correct: 15,
     last_at: '2026-11-30 19:00:00',
@@ -276,6 +276,7 @@ async function run() {
   await settle(); await settle();
   assert($('scr-account').classList.contains('active'), '登录后应进入账户页');
   assert($('account-hello').textContent.includes('FrontTest'), '账户页应显示昵称');
+  assert($('account-code').textContent.includes('S001'), '账户页应显示自己的邀请码');
   assert($('btn-account-test').disabled === false, '有昵称时应可开始测试');
   assert($('btn-account-practice').disabled === true, '练习按钮应暂时禁用');
 

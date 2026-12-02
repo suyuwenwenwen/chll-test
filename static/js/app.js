@@ -189,6 +189,7 @@ window.CHLL = window.CHLL || {};
 
     const displayName = user.display_name || i18n.t('account_no_name');
     $('account-hello').textContent = i18n.t('account_hello').replace('{name}', displayName);
+    $('account-code').textContent = i18n.t('account_code_line').replace('{code}', user.code || '—');
     $('inp-account-name').value = user.display_name || '';
 
     // 没有昵称时先提示设置，并暂时禁用「开始测试」（测试结果要记在名字下）
