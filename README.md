@@ -76,13 +76,15 @@ http://localhost:5000
 研究者先发码（默认生成 S001、S002…，再次运行会自动接着编号）：
 
 ```bash
-python tools/make_invite_codes.py --count 30 --level hsk12 --out codes_hsk12.txt
+python tools/make_invite_codes.py --count 30 --out codes.txt          # S001…S030
 python tools/make_invite_codes.py --prefix CHEN --width 2 --count 5   # CHEN01…CHEN05
 python tools/make_invite_codes.py --count 0 --code ZS01 --code LS02   # 自定义
 python tools/make_invite_codes.py --list                              # 查看使用情况
 ```
 
 邀请码只能用字母和数字（3–16 位），输入时自动大写、忽略空格和连字符，所以 `zs-01` 与 `ZS01` 是同一个码。
+
+`--level / --role` 只是账户上的默认标记（将来练习起点用），被试测试时仍然自己选 A/B 级，**不需要为 HSK1-2 和 HSK3-4 分别发码**。
 
 被试的流程：
 - 选语言 → 输邀请码 → 进入「我的账户」（无密码、无注册，登录态保留 90 天）

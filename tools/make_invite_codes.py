@@ -20,6 +20,9 @@
     python tools/make_invite_codes.py --revoke S001
 
 规则：邀请码只能由字母和数字组成（3–16 位），输入时会自动转大写并忽略空格/连字符。
+
+关于 --level / --role：它们只是账户上的默认标记（将来练习起点用），
+被试测试时仍然自己选 A/B 级；所以不需要为 HSK1-2 和 HSK3-4 分别发码。
 """
 import argparse
 import os
@@ -76,6 +79,8 @@ def insert_code(db, code, level, role):
 def cmd_generate(args):
     server.init_db()
     db = server.get_db()
+    level = args.level or "hsk12"   # 账户默认级别（仅作记录，不影响被试测试时自选 A/B）
+    role = args.role or "learner"
     created = []
     skipped = []
 
@@ -88,7 +93,7 @@ def cmd_generate(args):
             print(f"[跳过] {raw!r}：{error}", file=sys.stderr)
             skipped.append(raw)
             continue
-        if insert_code(db, code, args.level, args.role):
+        if insert_code(db, code, level, role):
             created.append(code)
         else:
             print(f"[跳过] {code}：已存在", file=sys.stderr)
@@ -108,7 +113,7 @@ def cmd_generate(args):
             if error:
                 print(f"[跳过] {code}：{error}", file=sys.stderr)
                 continue
-            if insert_code(db, code, args.level, args.role):
+            if insert_code(db, code, level, role):
                 created.append(code)
                 made += 1
 
@@ -119,9 +124,12 @@ def cmd_generate(args):
         print("没有新生成邀请码。")
         return 1
 
-    print(f"已生成 {len(created)} 个邀请码（级别 {args.level}，角色 {args.role}）：")
+    print(f"已生成 {len(created)} 个邀请码：")
     for code in created:
         print(f"   {code}")
+
+    if args.level or args.role:
+        print(f"\n账户默认：级别 {level}，角色 {role}（只是记录，被试测试时仍自己选 A/B 级）")
 
     if args.out:
         with open(args.out, "a", encoding="utf-8") as f:
@@ -147,7 +155,7 @@ def cmd_list(_args):
         print("还没有邀请码，用 --count N 生成。")
         return 0
 
-    print(f"{'邀请码':<14} {'状态':<6} {'级别':<7} {'测试数':<5} {'昵称':<14} 首次登录 / 最近登录")
+    print(f"{'邀请码':<14} {'状态':<6} {'默认级别':<8} {'测试数':<5} {'昵称':<14} 首次登录 / 最近登录")
     for row in rows:
         state = "已激活" if row["activated_at"] else "未使用"
         print(f"{row['code']:<14} {state:<6} {row['level']:<7} {row['tests']:<5} "
@@ -182,8 +190,10 @@ def main():
     parser.add_argument("--start", type=int, default=None, help="起始编号（默认接着该前缀已有的最大编号）")
     parser.add_argument("--width", type=int, default=3, help="编号位数（默认 3，例：001；CHEN + 2 → CHEN01）")
     parser.add_argument("--code", action="append", help="自定义邀请码，可重复指定多个")
-    parser.add_argument("--level", choices=["hsk12", "hsk34"], default="hsk12")
-    parser.add_argument("--role", choices=["learner", "researcher"], default="learner")
+    parser.add_argument("--level", choices=["hsk12", "hsk34"], default=None,
+                        help="账户默认级别（仅记录，不影响被试测试时自选 A/B；默认 hsk12）")
+    parser.add_argument("--role", choices=["learner", "researcher"], default=None,
+                        help="账户角色（默认 learner，目前仅作标记）")
     parser.add_argument("--out", default="", help="把新生成的码追加写入该文件")
     parser.add_argument("--list", action="store_true", help="列出所有邀请码")
     parser.add_argument("--revoke", default="", help="删除指定邀请码及其账户")
